@@ -11,35 +11,29 @@ namespace Planetary.TimeTravel
     public sealed class PlanetaryWeatherTimeTravelSystem : MonoBehaviour
     {
         public PlanetBody planet;
-        readonly Stack<WeatherTimeTravelFrame> _undo = new Stack<WeatherTimeTravelFrame>();
-        readonly Stack<WeatherTimeTravelFrame> _redo = new Stack<WeatherTimeTravelFrame>();
+        readonly UndoRedoJournal<WeatherTimeTravelFrame> _journal = new UndoRedoJournal<WeatherTimeTravelFrame>();
         string CacheDir => Path.Combine(Application.persistentDataPath, "PlanetWeatherCache");
 
         public void PushFrameBeforeApply(WeatherTimeTravelFrame frame)
         {
             if (frame == null)
                 frame = CaptureCurrentPublic();
-            _undo.Push(frame);
-            _redo.Clear();
-            SaveFrameToDisk(frame, _undo.Count);
+            _journal.Push(frame);
+            SaveFrameToDisk(frame, _journal.UndoCount);
         }
 
         public bool Undo()
         {
-            if (_undo.Count == 0)
+            if (!_journal.TryUndo(CaptureCurrentPublic(), out WeatherTimeTravelFrame frame))
                 return false;
-            var frame = _undo.Pop();
-            _redo.Push(CaptureCurrentPublic());
             ApplyFramePublic(frame);
             return true;
         }
 
         public bool Redo()
         {
-            if (_redo.Count == 0)
+            if (!_journal.TryRedo(CaptureCurrentPublic(), out WeatherTimeTravelFrame frame))
                 return false;
-            var frame = _redo.Pop();
-            _undo.Push(CaptureCurrentPublic());
             ApplyFramePublic(frame);
             return true;
         }
@@ -190,21 +184,19 @@ namespace Planetary.TimeTravel
             var files = Directory.GetFiles(CacheDir, "frame_*.json");
             if (files.Length == 0)
                 return null;
-            WeatherTimeTravelFrame best = null;
-            float bestTime = float.MinValue;
+            var parsed = new List<WeatherTimeTravelFrame>(files.Length);
             for (int i = 0; i < files.Length; i++)
             {
-                string json = File.ReadAllText(files[i]);
-                var frame = WeatherTimeTravelFrameSerializer.FromJson(json);
-                if (frame == null || frame.narrativeTime > targetTime)
-                    continue;
-                if (frame.narrativeTime >= bestTime)
-                {
-                    bestTime = frame.narrativeTime;
-                    best = frame;
-                }
+                WeatherTimeTravelFrame frame = WeatherTimeTravelFrameSerializer.FromJson(File.ReadAllText(files[i]));
+                if (frame != null)
+                    parsed.Add(frame);
             }
-            return best ?? new WeatherTimeTravelFrame { narrativeTime = targetTime };
+            return ChronicleIndex.NearestAtOrBefore(
+                parsed,
+                targetTime,
+                frame => frame.narrativeTime,
+                Comparer<float>.Default,
+                new WeatherTimeTravelFrame { narrativeTime = targetTime });
         }
 
         public WeatherTimeTravelFrame LoadNearestFramePublic(float targetTime) => LoadNearestFrame(targetTime);
