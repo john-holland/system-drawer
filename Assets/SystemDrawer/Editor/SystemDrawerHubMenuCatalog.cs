@@ -121,6 +121,8 @@ internal static class SystemDrawerHubMenuCatalog
         new Entry("Civil", "Civilian Paper Doll", "Locomotion/Civilian Paper Doll"),
         new Entry("Civil", "Payroll", "Window/System Drawer/Payroll"),
         new Entry("Civil", "Tax Remuneration", "Window/System Drawer/Tax Remuneration"),
+        new Entry("Civil", "Rules Engine", "Window/System Drawer/Rules Engine"),
+        new Entry("Civil", "Civic Rules Editor Wizard", "Window/System Drawer/Civic Rules Editor Wizard"),
         new Entry("Ragdoll", "Fitting Wizard", "Window/System Drawer/Ragdoll/Fitting Wizard"),
         new Entry("Ragdoll", "From-Scratch Replicator", "Window/System Drawer/Ragdoll/From-Scratch Replicator"),
         new Entry("Ragdoll", "Systems Matrix", "Window/System Drawer/Ragdoll/Systems Matrix"),

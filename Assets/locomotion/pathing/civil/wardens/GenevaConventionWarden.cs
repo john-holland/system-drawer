@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -18,6 +19,7 @@ public sealed class GenevaConventionWarden : MonoBehaviour
     public PrisonWarden prisonWarden;
     public bool lastIsTorture;
     [Range(0f, 1f)] public float lastScore01 = 1f;
+    public List<WardenLimitKv> limits = new List<WardenLimitKv>();
 
     public bool Respects()
     {
@@ -48,6 +50,8 @@ public sealed class GenevaConventionWarden : MonoBehaviour
             return 0f;
         }
         lastScore01 = lastIsTorture ? 0f : 1f;
+        if (WardenLimitKv.TryRead(limits, "geneva", out float limit) && limit <= 0.001f)
+            lastScore01 = 0f;
         return lastScore01;
     }
 }

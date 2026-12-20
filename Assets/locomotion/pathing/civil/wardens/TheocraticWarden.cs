@@ -42,6 +42,8 @@ public sealed class TheocraticWarden : MonoBehaviour
 
     public float Allow01()
     {
+        if (WardenLimitKv.TryRead(limits, "doctrine", out float doctrine))
+            SetDoctrineScore(doctrine);
         RefreshAction();
         return lastScore01;
     }

@@ -14,7 +14,7 @@ public sealed class RightsWarden : MonoBehaviour
 
     public float Allow01()
     {
-        if (Suspended())
+        if (Suspended() || (WardenLimitKv.TryRead(limits, "rights", out float rightsLimit) && rightsLimit <= 0.001f))
         {
             lastScore01 = 0f;
             return 0f;
