@@ -96,14 +96,12 @@ namespace Locomotion.Narrative
             if (clock != null)
                 clock.JumpTo(target);
             CollectPending(target, scratch);
-            scratch.Sort((a, b) => a.startDateTime.CompareTo(b.startDateTime));
-            int applied = 0;
-            for (int i = 0; i < scratch.Count; i++)
-            {
-                if (executor.ExecuteEventImmediate(scratch[i]))
-                    applied++;
-            }
-            return applied;
+            return Planetary.TimeTravel.TemporalFold.ApplyInOrder(
+                scratch,
+                target,
+                evt => evt.startDateTime,
+                evt => executor.ExecuteEventImmediate(evt),
+                Comparer<NarrativeDateTime>.Default);
         }
 
         /// <summary>Drops triggered ids whose events start after the target, then jumps the clock.</summary>

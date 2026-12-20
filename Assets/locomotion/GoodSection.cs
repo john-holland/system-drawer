@@ -2079,6 +2079,7 @@ public sealed class ConsentWarden : MonoBehaviour
     [Range(0f, 1f)] public float wRights;
     [Range(0f, 1f)] public float maxPhysicality01 = 0.95f;
     [Range(0f, 1f)] public float lastScore01 = 1f;
+    public System.Collections.Generic.List<WardenLimitKv> limits = new System.Collections.Generic.List<WardenLimitKv>();
     public float Allow01() => Evaluate();
     public float Evaluate()
     {
@@ -2087,6 +2088,8 @@ public sealed class ConsentWarden : MonoBehaviour
             wTheo, theocraticWarden != null ? theocraticWarden.Allow01() : 0f, theocraticWarden != null,
             wJust, justiceWarden != null ? justiceWarden.Allow01() : 0f, justiceWarden != null,
             wRights, rightsWarden != null ? rightsWarden.Allow01() : 0f, rightsWarden != null);
+        if (WardenLimitKv.TryRead(limits, "consent", out float consentLimit))
+            lastScore01 = Mathf.Min(lastScore01, consentLimit);
         maxPhysicality01 = lastScore01;
         return lastScore01;
     }
