@@ -789,6 +789,12 @@ def get_conn():
             pass
 
 
+        except sqlite3.OperationalError:
+
+
+            pass
+
+
         try:
 
 
@@ -4318,7 +4324,7 @@ register_change_of_basis_routes(app, get_conn)
 
 register_mod_routes(app, get_conn, _get_current_user)
 register_payroll_routes(app, get_conn, _is_admin)
-register_webcam_anim_routes(app, get_conn)
+register_webcam_anim_routes(app, get_conn, _get_current_user, _is_admin)
 register_image_to_model_routes(app, get_conn)
 configure_gd_annotations(get_conn)
 register_gd_association_routes(app, get_conn, _is_admin)

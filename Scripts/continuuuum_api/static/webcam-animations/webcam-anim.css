@@ -104,6 +104,27 @@
   max-height: 240px;
   background: #000;
 }
+.wa-back {
+  color: #58a6ff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wa-view-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+#wa-view-delete {
+  background: #da3633;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#wa-view-video {
+  max-height: 480px;
+}
 .wa-kind {
   font-size: 11px;
   padding: 2px 8px;

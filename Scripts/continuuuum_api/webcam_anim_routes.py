@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode
 
-from flask import jsonify, request, send_from_directory
+from flask import jsonify, request, send_file, send_from_directory
 
 try:
     from pose_detectors import (
@@ -517,6 +517,48 @@ def _queue_info_for(conn: sqlite3.Connection, rec_id: str) -> tuple[str, str | N
     return row["status"], row["error"]
 
 
+def _upload_dir() -> Path:
+    return Path(tempfile.gettempdir()) / "webcam_anim_uploads"
+
+
+def video_path_for(conn: sqlite3.Connection, rec_id: str) -> Path | None:
+    row = conn.execute(
+        """
+        SELECT payload_json FROM webcam_anim_upload_queue
+        WHERE recording_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+        """,
+        (rec_id,),
+    ).fetchone()
+    if row is not None:
+        try:
+            payload = json.loads(row["payload_json"] or "{}")
+        except json.JSONDecodeError:
+            payload = {}
+        path = Path(str(payload.get("file_path") or ""))
+        if path.is_file():
+            return path
+    upload_dir = _upload_dir()
+    if upload_dir.is_dir():
+        matches = sorted(upload_dir.glob(rec_id + "_*"))
+        for match in matches:
+            if match.is_file():
+                return match
+    return None
+
+
+def _video_mimetype(path: Path) -> str:
+    suffix = path.suffix.lower()
+    if suffix == ".mp4":
+        return "video/mp4"
+    if suffix == ".mov":
+        return "video/quicktime"
+    if suffix == ".ogg":
+        return "video/ogg"
+    return "video/webm"
+
+
 def _preview_url(doc: dict[str, Any]) -> str | None:
     status = doc.get("queueStatus") or "none"
     if status in ("queued", "running", "failed"):
@@ -563,6 +605,7 @@ def _row_to_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
         "granularity": row["granularity"],
         "targetHint": row["target_hint"],
         "libraryDocId": row["library_doc_id"],
+        "createdBy": row["created_by"] if "created_by" in row.keys() else None,
         "type_metadata": meta,
         "createdAt": row["created_at"],
         "queueStatus": status,
@@ -578,7 +621,104 @@ def _row_to_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
         "facingYawDegrees": float(meta.get("facingYawDegrees") or meta.get("facing_yaw_degrees") or 0),
     }
     out["previewUrl"] = _preview_url(out)
+    lib_id = (row["library_doc_id"] or "").strip()
+    if lib_id and _library_document_exists(conn, lib_id):
+        out["uscUrl"] = "/library?highlight=" + lib_id
+    else:
+        out["uscUrl"] = None
     return out
+
+
+def _library_document_exists(conn: sqlite3.Connection, doc_id: str) -> bool:
+    try:
+        row = conn.execute("SELECT id FROM library_documents WHERE id = ?", (doc_id,)).fetchone()
+    except sqlite3.OperationalError:
+        return False
+    return row is not None
+
+
+def _unlink_quiet(path: Path | None) -> None:
+    if path is None:
+        return
+    try:
+        if path.is_file():
+            path.unlink()
+    except OSError:
+        pass
+
+
+def _delete_library_document(conn: sqlite3.Connection, doc_id: str) -> bool:
+    if not doc_id or not _library_document_exists(conn, doc_id):
+        return False
+    blob_ref = None
+    try:
+        row = conn.execute(
+            "SELECT blob_ref FROM library_documents WHERE id = ?", (doc_id,)
+        ).fetchone()
+        if row is not None:
+            blob_ref = row["blob_ref"] if "blob_ref" in row.keys() else row[0]
+    except sqlite3.OperationalError:
+        blob_ref = None
+    conn.execute("DELETE FROM library_documents WHERE id = ?", (doc_id,))
+    if blob_ref:
+        blob_path = Path(str(blob_ref))
+        if blob_path.is_file():
+            _unlink_quiet(blob_path)
+        try:
+            blob = conn.execute(
+                "SELECT path FROM document_blobs WHERE id = ? OR tar_hash = ?",
+                (blob_ref, blob_ref),
+            ).fetchone()
+            if blob is not None and blob["path"]:
+                _unlink_quiet(Path(str(blob["path"])))
+                conn.execute(
+                    "DELETE FROM document_blobs WHERE id = ? OR tar_hash = ?",
+                    (blob_ref, blob_ref),
+                )
+        except sqlite3.OperationalError:
+            pass
+    return True
+
+
+def delete_recording(conn: sqlite3.Connection, rec_id: str) -> dict[str, Any] | None:
+    row = conn.execute(
+        "SELECT * FROM webcam_anim_recordings WHERE id = ?", (rec_id,)
+    ).fetchone()
+    if row is None:
+        return None
+    video = video_path_for(conn, rec_id)
+    meta = {}
+    try:
+        meta = json.loads(row["type_metadata_json"] or "{}")
+    except json.JSONDecodeError:
+        meta = {}
+    pose = Path(str((meta or {}).get("poseTrackPath") or (meta or {}).get("pose_track_path") or ""))
+    lib_id = (row["library_doc_id"] or "").strip()
+    conn.execute("DELETE FROM webcam_anim_upload_queue WHERE recording_id = ?", (rec_id,))
+    conn.execute("DELETE FROM webcam_anim_recordings WHERE id = ?", (rec_id,))
+    usc_deleted = _delete_library_document(conn, lib_id) if lib_id else False
+    conn.commit()
+    _unlink_quiet(video)
+    if pose.as_posix() not in ("", "."):
+        _unlink_quiet(pose)
+    return {"id": rec_id, "deleted": True, "uscDeleted": usc_deleted}
+
+
+def _request_user() -> str:
+    return (request.headers.get("X-User-ID") or "").strip() or "anonymous"
+
+
+def _request_admin() -> bool:
+    return (request.headers.get("X-Admin") or "").strip().lower() in ("1", "true", "yes")
+
+
+def _can_delete_recording(row: sqlite3.Row, user_id: str, admin: bool) -> bool:
+    if admin:
+        return True
+    owner = ""
+    if "created_by" in row.keys():
+        owner = (row["created_by"] or "").strip()
+    return bool(owner) and owner == (user_id or "").strip()
 
 
 def _extract_meta(body: dict[str, Any]) -> dict[str, Any]:
@@ -787,7 +927,12 @@ def drain_queue(conn: sqlite3.Connection, *, complete: bool) -> None:
     _promote_queued(conn)
 
 
-def register_webcam_anim_routes(app: Any, get_conn: GetConn) -> None:
+def register_webcam_anim_routes(
+    app: Any,
+    get_conn: GetConn,
+    get_user: Callable[[], str] | None = None,
+    is_admin: Callable[[], bool] | None = None,
+) -> None:
     static_dir = Path(__file__).resolve().parent / "static" / "webcam-animations"
 
     def _conn() -> sqlite3.Connection:
@@ -889,7 +1034,7 @@ def register_webcam_anim_routes(app: Any, get_conn: GetConn) -> None:
         file_path = None
         upload = request.files.get("file") if request.files else None
         if upload and upload.filename:
-            dest_dir = Path(tempfile.gettempdir()) / "webcam_anim_uploads"
+            dest_dir = _upload_dir()
             dest_dir.mkdir(parents=True, exist_ok=True)
             dest = dest_dir / (rec_id + "_" + Path(upload.filename).name)
             upload.save(dest)
@@ -918,6 +1063,21 @@ def register_webcam_anim_routes(app: Any, get_conn: GetConn) -> None:
             return jsonify({"error": "not found"}), 404
         return jsonify(_row_to_dict(conn, row))
 
+    @app.route("/api/webcam-animations/<rec_id>", methods=["DELETE"])
+    def webcam_anim_delete(rec_id: str):
+        conn = _conn()
+        row = conn.execute(
+            "SELECT * FROM webcam_anim_recordings WHERE id = ?", (rec_id,)
+        ).fetchone()
+        if row is None:
+            return jsonify({"error": "not found"}), 404
+        user_id = (get_user() if get_user else _request_user()) or "anonymous"
+        admin = bool(is_admin() if is_admin else _request_admin())
+        if not _can_delete_recording(row, user_id, admin):
+            return jsonify({"error": "admin or creating user required"}), 403
+        result = delete_recording(conn, rec_id)
+        return jsonify(result)
+
     @app.route("/api/webcam-animations/<rec_id>/posetrack", methods=["GET"])
     def webcam_anim_posetrack(rec_id: str):
         conn = _conn()
@@ -935,6 +1095,19 @@ def register_webcam_anim_routes(app: Any, get_conn: GetConn) -> None:
         except (OSError, json.JSONDecodeError) as exc:
             return jsonify({"error": str(exc)}), 500
         return jsonify(data)
+
+    @app.route("/api/webcam-animations/<rec_id>/video", methods=["GET"])
+    def webcam_anim_video(rec_id: str):
+        conn = _conn()
+        row = conn.execute(
+            "SELECT id FROM webcam_anim_recordings WHERE id = ?", (rec_id,)
+        ).fetchone()
+        if row is None:
+            return jsonify({"error": "not found"}), 404
+        path = video_path_for(conn, rec_id)
+        if path is None:
+            return jsonify({"error": "video not found"}), 404
+        return send_file(path, mimetype=_video_mimetype(path), conditional=True)
 
     @app.route("/api/webcam-animations/live-pose", methods=["POST"])
     def webcam_anim_live_pose():

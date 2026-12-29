@@ -8,6 +8,8 @@
 
   var pollTimer = null;
   var liveStream = null;
+  var mediaRecorder = null;
+  var recordedChunks = [];
   var filePreviewUrl = null;
   var catalogModels = [];
   var detectorProfiles = [];
@@ -234,13 +236,91 @@
     }
   }
 
+  function recorderMime() {
+    var types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+    if (!window.MediaRecorder) return "";
+    for (var i = 0; i < types.length; i++) {
+      if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+    }
+    return "";
+  }
+
+  function startRecorder() {
+    recordedChunks = [];
+    mediaRecorder = null;
+    if (!liveStream || !window.MediaRecorder) return;
+    var mime = recorderMime();
+    mediaRecorder = mime ? new MediaRecorder(liveStream, { mimeType: mime }) : new MediaRecorder(liveStream);
+    mediaRecorder.addEventListener("dataavailable", function (ev) {
+      if (ev.data && ev.data.size) recordedChunks.push(ev.data);
+    });
+    mediaRecorder.start(250);
+  }
+
+  function stopRecorder() {
+    return new Promise(function (resolve) {
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        mediaRecorder = null;
+        resolve(null);
+        return;
+      }
+      mediaRecorder.addEventListener(
+        "stop",
+        function () {
+          var mime = (mediaRecorder && mediaRecorder.mimeType) || "video/webm";
+          var blob = recordedChunks.length ? new Blob(recordedChunks, { type: mime }) : null;
+          mediaRecorder = null;
+          recordedChunks = [];
+          resolve(blob);
+        },
+        { once: true }
+      );
+      mediaRecorder.stop();
+    });
+  }
+
+  function stopLiveStream() {
+    if (liveStream) {
+      liveStream.getTracks().forEach(function (t) {
+        t.stop();
+      });
+      liveStream = null;
+    }
+    var v = $("wa-live");
+    if (v) v.srcObject = null;
+  }
+
+  function initializePreviewFile(file) {
+    var fileInput = $("wa-file");
+    var preview = $("wa-file-preview");
+    if (filePreviewUrl) {
+      URL.revokeObjectURL(filePreviewUrl);
+      filePreviewUrl = null;
+    }
+    if (fileInput && file && window.DataTransfer) {
+      var transfer = new DataTransfer();
+      transfer.items.add(file);
+      fileInput.files = transfer.files;
+    }
+    if (file && preview) {
+      filePreviewUrl = URL.createObjectURL(file);
+      preview.src = filePreviewUrl;
+      preview.load();
+    }
+  }
+
   var startBtn = $("wa-webcam-start");
   if (startBtn) {
     startBtn.addEventListener("click", async function () {
       try {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          await stopRecorder();
+        }
+        stopLiveStream();
         liveStream = await navigator.mediaDevices.getUserMedia({ video: true });
         attachLivePreview();
-        $("wa-status").textContent = "Webcam on.";
+        startRecorder();
+        $("wa-status").textContent = mediaRecorder ? "Recording…" : "Webcam on.";
       } catch (err) {
         $("wa-status").textContent = String(err.message || err);
       }
@@ -249,31 +329,39 @@
 
   var stopBtn = $("wa-webcam-stop");
   if (stopBtn) {
-    stopBtn.addEventListener("click", function () {
-      if (liveStream) {
-        liveStream.getTracks().forEach(function (t) {
-          t.stop();
-        });
-        liveStream = null;
+    stopBtn.addEventListener("click", async function () {
+      await stopRecorder();
+      stopLiveStream();
+      $("wa-status").textContent = "Webcam stopped.";
+    });
+  }
+
+  var saveBtn = $("wa-webcam-save");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async function () {
+      try {
+        var blob = await stopRecorder();
+        stopLiveStream();
+        if (!blob || !blob.size) {
+          $("wa-status").textContent = "No webcam video to save.";
+          return;
+        }
+        var mime = blob.type || "video/webm";
+        var ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+        var file = new File([blob], "webcam-take." + ext, { type: mime });
+        initializePreviewFile(file);
+        $("wa-status").textContent = "Video saved to preview.";
+      } catch (err) {
+        $("wa-status").textContent = String(err.message || err);
       }
-      var v = $("wa-live");
-      if (v) v.srcObject = null;
     });
   }
 
   var fileInput = $("wa-file");
   if (fileInput) {
     fileInput.addEventListener("change", function () {
-      if (filePreviewUrl) {
-        URL.revokeObjectURL(filePreviewUrl);
-        filePreviewUrl = null;
-      }
       var file = fileInput.files && fileInput.files[0];
-      var preview = $("wa-file-preview");
-      if (file && preview) {
-        filePreviewUrl = URL.createObjectURL(file);
-        preview.src = filePreviewUrl;
-      }
+      initializePreviewFile(file);
     });
   }
 

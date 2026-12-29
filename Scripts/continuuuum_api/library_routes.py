@@ -481,10 +481,22 @@ def register_library_routes(app) -> None:
     def serve_continuuuum_editor(subpath: str | None = None):
 
 
+        qs = request.query_string.decode() if request.query_string else ""
+
+
+        suffix = ("?" + qs) if qs else ""
+
+
         if WEBGL_EDITOR_INDEX.is_file() and (subpath is None or subpath in ("", "index.html")):
 
 
-            return redirect("/library/continuuuum_editor_webgl/index.html")
+            return redirect("/library/continuuuum_editor_webgl/index.html" + suffix)
+
+
+        if not WEBGL_EDITOR_INDEX.is_file() and (subpath is None or subpath in ("", "index.html")):
+
+
+            return redirect("/webcam-animations/view.html" + suffix)
 
 
         if subpath and (LIBRARY_STATIC / subpath).is_file():

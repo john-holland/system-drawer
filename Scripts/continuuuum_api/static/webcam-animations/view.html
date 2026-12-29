@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webcam take — Continuuuum</title>
+  <link rel="stylesheet" href="/static/shared/continuuuum-nav/continuuuum-nav.css" />
+  <link rel="stylesheet" href="/webcam-animations/webcam-anim.css" />
+</head>
+<body class="wa-page">
+  <div id="continuuuum-nav-root"></div>
+  <main class="wa-main">
+    <header class="wa-header">
+      <div>
+        <h1>Webcam take</h1>
+        <p class="wa-sub" id="wa-view-meta">Loading recording…</p>
+      </div>
+      <div class="wa-view-actions">
+        <a class="wa-back" id="wa-view-usc" href="/library" hidden>USC asset</a>
+        <button type="button" id="wa-view-delete" hidden>Delete</button>
+        <a class="wa-back" href="/webcam-animations">Back to takes</a>
+      </div>
+    </header>
+    <section class="wa-panel">
+      <div class="wa-preview-well">
+        <video id="wa-view-video" controls playsinline></video>
+      </div>
+      <p class="wa-meta" id="wa-view-status"></p>
+    </section>
+  </main>
+  <script src="/static/shared/continuuuum-user-session/continuuuum-user-session.js"></script>
+  <script src="/static/shared/continuuuum-nav/continuuuum-nav.js"></script>
+  <script src="/webcam-animations/view.js"></script>
+</body>
+</html>
