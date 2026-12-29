@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>In-game schedule viewer bound to a computer webtop station.</summary>
@@ -32,6 +33,7 @@ public sealed class ScheduleViewer : MonoBehaviour
             ApplyWebtopBook(payload);
         if (book == null)
             return "{}";
+        book.MergeConversationShifts(CollectConversationShifts());
         return JsonUtility.ToJson(new ScheduleBookDto
         {
             shifts = book.shifts,
@@ -70,7 +72,10 @@ public sealed class ScheduleViewer : MonoBehaviour
         if (dto == null)
             return;
         if (dto.shifts != null)
+        {
             book.shifts = dto.shifts;
+            book.NormalizeShifts();
+        }
         if (dto.staffPool != null)
             book.staffPool = dto.staffPool;
         if (dto.timeOff != null)
@@ -78,9 +83,41 @@ public sealed class ScheduleViewer : MonoBehaviour
         if (dto.history != null)
             book.history = dto.history;
         book.roundRobinCursor = dto.roundRobinCursor;
+        WriteConversationShifts(book.shifts);
         book.Record(Time.time, "webtop", selectedShiftId, "save");
         book.Persist();
         GameInstanceStore.Instance?.Enqueue(new InstanceAction { kind = "schedule", payloadJson = json });
+    }
+
+    public static List<ScheduleShift> CollectConversationShifts()
+    {
+        var list = new List<ScheduleShift>();
+        ConversationTravelAgent[] agents = FindObjectsByType<ConversationTravelAgent>(FindObjectsSortMode.None);
+        for (int i = 0; i < agents.Length; i++)
+        {
+            if (agents[i] == null)
+                continue;
+            list.AddRange(agents[i].ToScheduleShifts());
+        }
+        return list;
+    }
+
+    static void WriteConversationShifts(List<ScheduleShift> shifts)
+    {
+        if (shifts == null)
+            return;
+        ConversationTravelAgent[] agents = FindObjectsByType<ConversationTravelAgent>(FindObjectsSortMode.None);
+        for (int s = 0; s < shifts.Count; s++)
+        {
+            ScheduleShift shift = shifts[s];
+            if (shift == null || string.IsNullOrEmpty(shift.shiftId) || !shift.shiftId.StartsWith("cta:", System.StringComparison.Ordinal))
+                continue;
+            for (int a = 0; a < agents.Length; a++)
+            {
+                if (agents[a] != null && agents[a].ApplyScheduleShift(shift))
+                    break;
+            }
+        }
     }
 }
 

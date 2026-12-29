@@ -18,3 +18,27 @@ body { margin: 0; font-family: system-ui, sans-serif; overflow: hidden; }
 #device-status { font-size: 0.75rem; opacity: 0.8; }
 input, button { font: inherit; }
 .dialer input { width: 100%; margin-bottom: 0.5rem; padding: 0.35rem; }
+.sched-week-nav {
+  border-bottom: 1px solid #30363d;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.5rem;
+}
+.sched-week-range { text-align: center; font-weight: 600; margin-bottom: 0.35rem; }
+.sched-week-arrows { display: flex; justify-content: space-between; }
+.sched-week-arrows button { min-width: 2rem; }
+.sched-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.5rem; }
+.sched-week { border-collapse: collapse; }
+.sched-week-head, .sched-week-body { display: flex; }
+.sched-hour-gutter { width: 48px; flex: 0 0 48px; }
+.sched-day-head, .sched-day-col { width: 90px; flex: 0 0 90px; border-left: 1px solid #eee; border-right: 1px solid #eee; }
+.sched-day-col { position: relative; height: 864px; }
+.sched-hour-label, .sched-hour-slot { height: 36px; border-bottom: 1px solid #eee; box-sizing: border-box; }
+.sched-hour-slot { text-align: center; pointer-events: none; }
+.sched-week .sched-plus { width: 100%; height: 100%; background: transparent; color: #eee; border: 0; cursor: pointer; pointer-events: auto; }
+.sched-week .sched-shift { position: absolute; z-index: 1; box-sizing: border-box; overflow: hidden; background: #161b22; border: 1px solid #eee; cursor: pointer; pointer-events: none; }
+.sched-week .sched-sg2d-overlay { position: absolute; inset: 0; z-index: 4; background: transparent; pointer-events: auto; }
+.sched-week .grab { position: absolute; right: 0; width: 8px; height: 8px; background: #8cf; pointer-events: none; }
+.sched-week .grab[data-edge="top"] { top: 0; }
+.sched-week .grab[data-edge="bot"] { bottom: 0; }
+.sched-week .sched-shift.sched-travel { background: #243528; }
+.sched-week .sched-shift.sched-meeting { background: #3a3020; }

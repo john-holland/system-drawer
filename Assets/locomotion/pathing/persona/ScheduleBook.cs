@@ -7,12 +7,39 @@ public sealed class ScheduleShift
 {
     public string shiftId;
     public string name;
+    public string kind = "shift";
     public int year = 2025;
     public int month = 1;
     public int day = 1;
     public int startMinute;
+    public int durationMinutes;
     public int endMinute = 60;
     public List<string> staff = new List<string>();
+
+    public int EndMinute
+    {
+        get { return startMinute + DurationMinutes; }
+    }
+
+    public int DurationMinutes
+    {
+        get
+        {
+            if (durationMinutes > 0)
+                return durationMinutes;
+            return Mathf.Max(5, endMinute - startMinute);
+        }
+    }
+
+    public void EnsureTiming()
+    {
+        startMinute = ScheduleBook.SnapFive(startMinute);
+        int duration = durationMinutes > 0 ? durationMinutes : Mathf.Max(5, endMinute - startMinute);
+        durationMinutes = ScheduleBook.SnapFive(Mathf.Max(5, duration));
+        if (startMinute + durationMinutes > 24 * 60)
+            durationMinutes = Mathf.Max(5, 24 * 60 - startMinute);
+        endMinute = startMinute + durationMinutes;
+    }
 }
 
 [Serializable]
@@ -47,13 +74,17 @@ public sealed class ScheduleBook : MonoBehaviour
         {
             shiftId = Guid.NewGuid().ToString("N"),
             name = string.IsNullOrEmpty(name) ? "shift" : name,
+            kind = "shift",
             year = year,
             month = month,
             day = day,
             startMinute = SnapFive(startMinute),
+            durationMinutes = SnapFive(Mathf.Max(5, endMinute - startMinute)),
             endMinute = SnapFive(Mathf.Max(endMinute, startMinute + 5))
         };
+        shift.EnsureTiming();
         shifts.Add(shift);
+        SortByTime();
         Record(narrativeSeconds, "add", shift.shiftId, shift.name);
         Persist();
         return shift;
@@ -61,13 +92,51 @@ public sealed class ScheduleBook : MonoBehaviour
 
     public void SetHours(string shiftId, int startMinute, int endMinute, float narrativeSeconds)
     {
+        SetHours(shiftId, startMinute, endMinute, narrativeSeconds, true);
+    }
+
+    public void SetHours(string shiftId, int startMinute, int endMinute, float narrativeSeconds, bool persist)
+    {
         ScheduleShift shift = Find(shiftId);
         if (shift == null)
             return;
         shift.startMinute = SnapFive(startMinute);
-        shift.endMinute = SnapFive(Mathf.Max(endMinute, shift.startMinute + 5));
-        Record(narrativeSeconds, "hours", shiftId, shift.startMinute + "-" + shift.endMinute);
-        Persist();
+        shift.durationMinutes = SnapFive(Mathf.Max(5, endMinute - shift.startMinute));
+        shift.endMinute = shift.startMinute + shift.durationMinutes;
+        shift.EnsureTiming();
+        SortByTime();
+        Record(narrativeSeconds, "hours", shiftId, shift.startMinute + "+" + shift.durationMinutes);
+        if (persist)
+            Persist();
+    }
+
+    public void SetSpan(string shiftId, int startMinute, int durationMinutes, float narrativeSeconds)
+    {
+        SetSpan(shiftId, startMinute, durationMinutes, narrativeSeconds, true);
+    }
+
+    public void SetSpan(string shiftId, int startMinute, int durationMinutes, float narrativeSeconds, bool persist)
+    {
+        ScheduleShift shift = Find(shiftId);
+        if (shift == null)
+            return;
+        shift.startMinute = SnapFive(startMinute);
+        shift.durationMinutes = SnapFive(Mathf.Max(5, durationMinutes));
+        shift.EnsureTiming();
+        SortByTime();
+        Record(narrativeSeconds, "hours", shiftId, shift.startMinute + "+" + shift.durationMinutes);
+        if (persist)
+            Persist();
+    }
+
+    public void NormalizeShifts()
+    {
+        for (int i = 0; i < shifts.Count; i++)
+        {
+            if (shifts[i] != null)
+                shifts[i].EnsureTiming();
+        }
+        SortByTime();
     }
 
     public ScheduleShift Find(string shiftId)
@@ -82,16 +151,143 @@ public sealed class ScheduleBook : MonoBehaviour
 
     public ScheduleShift FindAt(int year, int month, int day, int minute)
     {
+        return FindAt(year, month, day, minute, null);
+    }
+
+    public ScheduleShift FindAt(int year, int month, int day, int minute, string kind)
+    {
+        int snapped = SnapFive(minute);
+        ScheduleShift fallback = null;
+        for (int i = 0; i < shifts.Count; i++)
+        {
+            ScheduleShift s = shifts[i];
+            if (s == null)
+                continue;
+            s.EnsureTiming();
+            if (s.year != year || s.month != month || s.day != day || snapped < s.startMinute || snapped >= s.EndMinute)
+                continue;
+            string shiftKind = string.IsNullOrEmpty(s.kind) ? "shift" : s.kind;
+            if (!string.IsNullOrEmpty(kind) && kind != "all" && shiftKind != kind)
+                continue;
+            if (shiftKind == "shift")
+                return s;
+            if (fallback == null)
+                fallback = s;
+        }
+        return fallback;
+    }
+
+    public List<ScheduleShift> FindAllAt(int year, int month, int day, int minute, string kind)
+    {
+        var found = new List<ScheduleShift>();
         int snapped = SnapFive(minute);
         for (int i = 0; i < shifts.Count; i++)
         {
             ScheduleShift s = shifts[i];
             if (s == null)
                 continue;
-            if (s.year == year && s.month == month && s.day == day && snapped >= s.startMinute && snapped < s.endMinute)
-                return s;
+            s.EnsureTiming();
+            if (s.year != year || s.month != month || s.day != day || snapped < s.startMinute || snapped >= s.EndMinute)
+                continue;
+            string shiftKind = string.IsNullOrEmpty(s.kind) ? "shift" : s.kind;
+            if (!string.IsNullOrEmpty(kind) && kind != "all" && shiftKind != kind)
+                continue;
+            found.Add(s);
         }
-        return null;
+        found.Sort(CompareShiftTime);
+        return found;
+    }
+
+    public static bool Overlaps(ScheduleShift a, ScheduleShift b)
+    {
+        if (a == null || b == null || a.shiftId == b.shiftId)
+            return false;
+        if (a.year != b.year || a.month != b.month || a.day != b.day)
+            return false;
+        a.EnsureTiming();
+        b.EnsureTiming();
+        return a.startMinute < b.EndMinute && b.startMinute < a.EndMinute;
+    }
+
+    public int OverlapLane(ScheduleShift shift)
+    {
+        if (shift == null)
+            return 0;
+        var day = new List<ScheduleShift>();
+        for (int i = 0; i < shifts.Count; i++)
+        {
+            ScheduleShift s = shifts[i];
+            if (s != null && s.year == shift.year && s.month == shift.month && s.day == shift.day)
+                day.Add(s);
+        }
+        day.Sort(CompareShiftTime);
+        var lanes = new Dictionary<string, int>();
+        for (int i = 0; i < day.Count; i++)
+        {
+            int lane = 0;
+            for (int j = 0; j < i; j++)
+            {
+                if (!Overlaps(day[i], day[j]))
+                    continue;
+                int prev = 0;
+                lanes.TryGetValue(day[j].shiftId, out prev);
+                lane = Mathf.Max(lane, prev + 1);
+            }
+            lanes[day[i].shiftId] = lane;
+        }
+        int result;
+        return lanes.TryGetValue(shift.shiftId, out result) ? result : 0;
+    }
+
+    public void SortByTime()
+    {
+        shifts.Sort(CompareShiftTime);
+    }
+
+    static int CompareShiftTime(ScheduleShift a, ScheduleShift b)
+    {
+        if (a == null && b == null)
+            return 0;
+        if (a == null)
+            return 1;
+        if (b == null)
+            return -1;
+        int cmp = a.year.CompareTo(b.year);
+        if (cmp != 0)
+            return cmp;
+        cmp = a.month.CompareTo(b.month);
+        if (cmp != 0)
+            return cmp;
+        cmp = a.day.CompareTo(b.day);
+        if (cmp != 0)
+            return cmp;
+        cmp = a.startMinute.CompareTo(b.startMinute);
+        if (cmp != 0)
+            return cmp;
+        return a.DurationMinutes.CompareTo(b.DurationMinutes);
+    }
+
+    public static bool IsStaffShift(ScheduleShift shift)
+    {
+        return shift != null && (string.IsNullOrEmpty(shift.kind) || shift.kind == "shift");
+    }
+
+    public void MergeConversationShifts(List<ScheduleShift> conversationShifts)
+    {
+        for (int i = shifts.Count - 1; i >= 0; i--)
+        {
+            ScheduleShift s = shifts[i];
+            if (s != null && !string.IsNullOrEmpty(s.shiftId) && s.shiftId.StartsWith("cta:", StringComparison.Ordinal))
+                shifts.RemoveAt(i);
+        }
+        if (conversationShifts == null)
+            return;
+        for (int i = 0; i < conversationShifts.Count; i++)
+        {
+            if (conversationShifts[i] != null)
+                shifts.Add(conversationShifts[i]);
+        }
+        SortByTime();
     }
 
     public bool IsTimeOff(string personaKey)
@@ -120,7 +316,7 @@ public sealed class ScheduleBook : MonoBehaviour
         for (int s = 0; s < shifts.Count; s++)
         {
             ScheduleShift shift = shifts[s];
-            if (shift == null)
+            if (!IsStaffShift(shift))
                 continue;
             shift.staff.Clear();
             for (int n = 0; n < need; n++)
@@ -180,6 +376,7 @@ public sealed class ScheduleBook : MonoBehaviour
         timeOff = dto.timeOff ?? new List<string>();
         history = dto.history ?? new List<ScheduleHistoryStamp>();
         roundRobinCursor = dto.roundRobinCursor;
+        NormalizeShifts();
     }
 }
 
