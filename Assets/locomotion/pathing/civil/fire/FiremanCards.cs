@@ -1,5 +1,16 @@
 using UnityEngine;
 
+public enum FireFighterArrangement
+{
+    Idle = 0,
+    Pooping = 1,
+    Eating = 2,
+    WatchingTv = 3,
+    Drunk = 4,
+    OnFire = 5,
+    Responding = 6
+}
+
 [System.Serializable]
 public class FiremanCard : GoodSection
 {
@@ -26,10 +37,46 @@ public class FiremanCard : GoodSection
 }
 
 [System.Serializable]
+public class FireFighterCard : FiremanCard
+{
+    public string personaKey;
+    public FireFighterArrangement arrangement = FireFighterArrangement.Idle;
+    public string mealWindowId;
+    public float mealStartSeconds;
+    public float mealEndSeconds;
+    public float actorReachMeters = 2.2f;
+    public bool onShift = true;
+    public bool sober = true;
+    public string assignedStationId;
+    public Vector3 worldPosition;
+
+    public static FireFighterCard Generate(string personaKey, FireFighterArrangement arrangement = FireFighterArrangement.Idle)
+    {
+        return new FireFighterCard
+        {
+            duty = "firefighter",
+            personaKey = personaKey,
+            arrangement = arrangement,
+            sober = arrangement != FireFighterArrangement.Drunk,
+            sectionName = "firefighter",
+            description = arrangement.ToString(),
+            isCivilGoal = true,
+            limits = new SectionLimits { maxForce = 100f, maxTorque = 30f, maxVelocityChange = 2f }
+        };
+    }
+}
+
+[System.Serializable]
 public class FiremanDispatcherCallinRequestCard : FiremanCard
 {
     public string personaKey;
     public string telecomTargetId;
+    public string mealCron;
+    public FireFighterArrangement expectedArrangement = FireFighterArrangement.Idle;
+    public bool ladderRequired;
+    public float actorReachMeters;
+    public Vector3 parkWorld;
+    public string incidentStationId;
 
     public static FiremanDispatcherCallinRequestCard Generate(string personaKey, string telecomId = null)
     {
@@ -42,6 +89,19 @@ public class FiremanDispatcherCallinRequestCard : FiremanCard
             description = "dispatcher_callin_telecom",
             isCivilGoal = true
         };
+    }
+
+    public static FiremanDispatcherCallinRequestCard GenerateFromDuty(FireFighterCard duty, string mealCron, string telecomId = null)
+    {
+        var card = Generate(duty != null ? duty.personaKey : null, telecomId);
+        if (duty == null)
+            return card;
+        card.mealCron = mealCron;
+        card.expectedArrangement = duty.arrangement;
+        card.actorReachMeters = duty.actorReachMeters;
+        card.incidentStationId = duty.assignedStationId;
+        card.description = duty.arrangement.ToString();
+        return card;
     }
 }
 
@@ -99,8 +159,18 @@ public class FiremanPulloutCard : FiremanCard
 {
     public FireTruckVehicleRagdoll truck;
     public Transform bayDoor;
+    public Vector3 parkWorld;
+    public bool ladderRequired;
     public static FiremanPulloutCard Generate(FireTruckVehicleRagdoll truck, Transform bayDoor = null) =>
         new FiremanPulloutCard { duty = "pullout", truck = truck, bayDoor = bayDoor, sectionName = "fireman_pullout" };
+
+    public static FiremanPulloutCard GenerateParked(FireTruckVehicleRagdoll truck, Vector3 parkWorld, bool ladderRequired, Transform bayDoor = null)
+    {
+        var card = Generate(truck, bayDoor);
+        card.parkWorld = parkWorld;
+        card.ladderRequired = ladderRequired;
+        return card;
+    }
 }
 
 [System.Serializable]

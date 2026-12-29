@@ -65,6 +65,9 @@ public class BehaviorTreeGoal
     public float validBeforeNarrativeTime = float.PositiveInfinity;
     [Tooltip("When > 0, goal requires NarrativeVolumeQuery.Sample4D(agentPosition, t).causalDepth >= this at query time. 0 = no requirement.")]
     public float requireMinCausalDepth;
+
+    [Tooltip("When true, FiremanCodaWarden leaves this goal's arrangement in place.")]
+    public bool ignoreCoda;
 }
 
 /// <summary>

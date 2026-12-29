@@ -60,6 +60,9 @@ namespace Continuuuum.Telecom
             device?.webViewDisplay?.SendToJs(JsonUtility.ToJson(resp));
         }
 
+        /// <summary>Optional schedule bridge. Locomotion registers this so Continuuuum stays free of a runtime cycle.</summary>
+        public static System.Func<string, string> ScheduleHandler;
+
         /// <summary>Fired when webtop publishes window frame centroids JSON payload.</summary>
         public static event Action<string> WindowCentroidsReceived;
 
@@ -90,9 +93,18 @@ namespace Continuuuum.Telecom
                 case "portalBounds2":
                     PortalBounds2Received?.Invoke(msg.payload ?? "{}");
                     return Ok(msg.requestId, "{}");
+                case "schedule":
+                    return HandleSchedule(msg);
                 default:
                     return Error(msg.requestId, "unknown action");
             }
+        }
+
+        TelecomBridgeResponse HandleSchedule(TelecomBridgeMessage msg)
+        {
+            if (ScheduleHandler == null)
+                return Error(msg.requestId, "no schedule handler");
+            return Ok(msg.requestId, ScheduleHandler(msg.payload ?? "{}") ?? "{}");
         }
 
         async Task<TelecomBridgeResponse> HandleApiAsync(TelecomBridgeMessage msg)

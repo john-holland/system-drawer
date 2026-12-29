@@ -63,6 +63,12 @@ public sealed class CivicRulesHost : MonoBehaviour
     public float cashFloor;
     public bool payrollPayAllowed = true;
     public PayrollCivicRule payrollRule;
+    public List<FireEgressDefinition> fireEgress = new List<FireEgressDefinition>();
+    public bool fireMarshallPromptSelected;
+    public float fireFineAmount;
+    public string fireFormId;
+    public float fireFineCap = 500f;
+    public string fireStationRetinueId = "fire_station";
     public readonly PredicateRulesEngine engine = new PredicateRulesEngine();
     public readonly List<RuleWarning> warnings = new List<RuleWarning>();
 
@@ -117,8 +123,32 @@ public sealed class CivicRulesHost : MonoBehaviour
         if (payrollRule == null)
             payrollRule = new PayrollCivicRule();
         payrollRule.Apply(this);
+        ApplyFire();
         warnings.AddRange(engine.warnings);
         return warnings;
+    }
+
+    void ApplyFire()
+    {
+        if (fireEgress != null)
+        {
+            for (int i = 0; i < fireEgress.Count; i++)
+            {
+                FireEgressDefinition egress = fireEgress[i];
+                if (egress == null)
+                    continue;
+                if (!egress.IsClear)
+                    engine.Warn("civic.fire.egress", "blocked egress " + egress.egressId);
+            }
+        }
+        if (fireMarshallPromptSelected)
+        {
+            if (fireFineAmount > fireFineCap)
+                fireFineAmount = fireFineCap;
+            if (string.IsNullOrEmpty(fireFormId))
+                fireFormId = "fire_marshall_notice";
+            engine.Warn("civic.fire.marshall", "fine " + fireFineAmount.ToString("0.###") + " form " + fireFormId);
+        }
     }
 
     List<string> EvaluationRetinues()
@@ -142,6 +172,17 @@ public sealed class CivicRulesHost : MonoBehaviour
             }
             if (!found)
                 ids.Add(payroll.companyId);
+        }
+        if (!string.IsNullOrEmpty(fireStationRetinueId))
+        {
+            bool found = false;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (string.Equals(ids[i], fireStationRetinueId, StringComparison.OrdinalIgnoreCase))
+                    found = true;
+            }
+            if (!found)
+                ids.Add(fireStationRetinueId);
         }
         return ids;
     }
@@ -334,6 +375,28 @@ public static class CivicRulePack
             },
             vetoRuleIds = new List<string> { "justice.physical" },
             mutation = new RuleMutation { op = MutationOp.WarnOnly, text = "geneva veto" }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.fire.egress",
+            priority = 4,
+            retinueIds = new List<string> { "fire_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "fireMarshallPromptSelected", compare = PredicateCompare.Equal, numberValue = 0f }
+            },
+            mutation = new RuleMutation { op = MutationOp.WarnOnly, text = "egress watch" }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.fire.marshall",
+            priority = 5,
+            retinueIds = new List<string> { "fire_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "fireMarshallPromptSelected", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { targetKey = "host", memberName = "fireFineAmount", op = MutationOp.ClampMax, amount = 500f }
         });
     }
 }

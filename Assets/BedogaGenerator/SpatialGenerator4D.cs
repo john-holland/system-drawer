@@ -91,6 +91,7 @@ public class SpatialGenerator4D : SpatialGeneratorBase
     public NarrativePromptAsset lastInspectedPrompt;
 
     private List<SGOctTree> slices = new List<SGOctTree>();
+    public Dictionary<string, string> sliceInstanceIds = new Dictionary<string, string>();
     private Dictionary<GameObject, SpatiotemporalEntry> entryByGo = new Dictionary<GameObject, SpatiotemporalEntry>();
     private Transform markerParent;
     private bool initialized;
@@ -191,6 +192,15 @@ public class SpatialGenerator4D : SpatialGeneratorBase
     }
 
     /// <summary>Octree for the slice that contains narrative time <paramref name="t"/>.</summary>
+    public void FastForwardCausalTrees(float serverTime)
+    {
+        EnsureInitialized();
+        editorSliceT = Mathf.Clamp(serverTime, tMin, tMax);
+        hostCausalTime = editorSliceT;
+    }
+
+    public float hostCausalTime;
+
     public SGOctTree GetSliceTree(float t)
     {
         EnsureInitialized();

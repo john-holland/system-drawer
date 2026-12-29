@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -17,4 +18,20 @@ public abstract class SpatialGeneratorBase : MonoBehaviour, ISpatialGeneratorLay
 
     /// <inheritdoc />
     public virtual string DisplayName => gameObject != null ? gameObject.name : GetType().Name;
+
+    [Tooltip("When true, child instance games receive host updates.")]
+    public bool updateSubInstances = true;
+    public GameInstanceStore instanceStore;
+    public List<string> instanceMaskChecks = new List<string>();
+    public InstanceMaskOp instanceMaskOp = InstanceMaskOp.Or;
+
+    public GameInstanceStore Instances
+    {
+        get
+        {
+            if (instanceStore == null)
+                instanceStore = GetComponent<GameInstanceStore>() ?? GameInstanceStore.Instance;
+            return instanceStore;
+        }
+    }
 }

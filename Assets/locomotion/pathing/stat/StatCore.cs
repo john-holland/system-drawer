@@ -189,6 +189,7 @@ public interface IStatisticalRetinueDao
     CellularPeckingEntry SampleCellularMember(string hostRetinueId, string cellKey, int seed, Vector3? spawnPos = null);
     StatPredicate Predicate(string id);
     StatCurve Curve(string id);
+    string SaveClientGameInstance(string clientId, GameSaveMode mode);
 }
 
 

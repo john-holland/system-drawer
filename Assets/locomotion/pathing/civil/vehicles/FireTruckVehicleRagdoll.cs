@@ -12,6 +12,8 @@ public sealed class FireTruckVehicleRagdoll : VehicleRagdoll
     public Transform secondaryDriverSeat;
     public List<Transform> extraSeats = new List<Transform>();
     public float waterTankLiters = 1500f;
+    public float ladderLengthMeters = 18f;
+    public bool carriesLadder = true;
     public float hoseSpindleWoundMeters = 60f;
     public float hoseWindRateMps = 2f;
     public bool sirenOn;

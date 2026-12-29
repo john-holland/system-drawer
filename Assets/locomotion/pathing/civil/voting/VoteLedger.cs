@@ -132,6 +132,9 @@ public sealed class VoteLedger : MonoBehaviour
         lastLemmaKey = VoteLemmaPropertyKeys.Tally;
         if (ballot != null && ballot.demographics != null)
             followOnDemographics = ballot.demographics;
+        string scheduleJson = certified != null ? certified.Get("schedule") : null;
+        if (!string.IsNullOrEmpty(scheduleJson))
+            GameInstanceStore.Instance?.ApplyVoteCertifiedSchedule("host", scheduleJson);
     }
 
     public static string WinningOptionId(VoteRun run)

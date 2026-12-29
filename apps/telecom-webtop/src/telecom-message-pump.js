@@ -101,6 +101,35 @@ export function apiRequest(method, path, body) {
   });
 }
 
+export function scheduleRequest(payload) {
+  const inUnity = !!(window.unityBridge || window.vuplex);
+  if (inUnity) {
+    const requestId = `r${++requestSeq}`;
+    return new Promise((resolve, reject) => {
+      pending.set(requestId, { resolve, reject });
+      postToHost({ action: 'schedule', requestId, payload: JSON.stringify(payload || {}) });
+      setTimeout(() => {
+        if (pending.has(requestId)) {
+          pending.delete(requestId);
+          reject(new Error('bridge timeout'));
+        }
+      }, 15000);
+    }).then((payload) => {
+      if (typeof payload === 'string') {
+        try { return JSON.parse(payload); } catch { return { shifts: [], staffPool: [], timeOff: [] }; }
+      }
+      return payload || { shifts: [], staffPool: [], timeOff: [] };
+    });
+  }
+  const raw = localStorage.getItem('scheduleBook');
+  const book = raw ? JSON.parse(raw) : { shifts: [], staffPool: [], timeOff: [] };
+  if (payload && payload.op === 'save') {
+    localStorage.setItem('scheduleBook', JSON.stringify(payload.book || book));
+    return Promise.resolve(payload.book || book);
+  }
+  return Promise.resolve(book);
+}
+
 export function ring(payload) {
   postToHost({ action: 'ring', payload });
 }

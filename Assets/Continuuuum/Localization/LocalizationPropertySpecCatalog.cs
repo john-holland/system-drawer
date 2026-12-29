@@ -87,8 +87,65 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         list.AddRange(BuildUtilityPropertyRecords());
         list.AddRange(BuildFrameShellInclusionPropertyRecords());
         list.AddRange(BuildSewingPropertyRecords());
+        list.AddRange(BuildSchedulePropertyRecords());
+        list.AddRange(BuildPaperFormPropertyRecords());
+        list.AddRange(BuildPayrollPropertyRecords());
+        list.AddRange(BuildFirePropertyRecords());
+        list.AddRange(BuildPersistencePropertyRecords());
+        list.AddRange(BuildAudioRenderPropertyRecords());
         return list.ToArray();
     }
+
+    public static LocalizationPropertySpecRecord[] BuildSchedulePropertyRecords() => new[]
+    {
+        Spec(ScheduleLemmaPropertyKeys.Schedule, "String", "", "Staff schedule book"),
+        Spec(ScheduleLemmaPropertyKeys.Shift, "String", "", "Named shift with start and end"),
+        Spec(ScheduleLemmaPropertyKeys.TimeOff, "String", "", "Personnel excluded from shifts"),
+        Spec(ScheduleLemmaPropertyKeys.RoundRobin, "String", "", "Rotating staff fill"),
+        Spec(ScheduleLemmaPropertyKeys.Staff, "String", "", "Persona key on a shift"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPaperFormPropertyRecords() => new[]
+    {
+        Spec(PaperFormLemmaPropertyKeys.Paper, "String", "", "Paper sheet"),
+        Spec(PaperFormLemmaPropertyKeys.PaperSheet, "String", "", "Sectioned paper sheet"),
+        Spec(PaperFormLemmaPropertyKeys.Form, "String", "", "Form document"),
+        Spec(PaperFormLemmaPropertyKeys.FormDocument, "String", "", "Markdown form with history"),
+        Spec(PaperFormLemmaPropertyKeys.Tear, "String", "", "Tear a paper section"),
+        Spec(PaperFormLemmaPropertyKeys.Burn, "String", "", "Burn a paper section"),
+        Spec(PaperFormLemmaPropertyKeys.Unburn, "String", "", "Restore a burned section"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPayrollPropertyRecords() => new[]
+    {
+        Spec(PayrollLemmaPropertyKeys.Payroll, "String", "", "Payroll book"),
+        Spec(PayrollLemmaPropertyKeys.Paycheck, "String", "", "Issued paycheck"),
+        Spec(PayrollLemmaPropertyKeys.Timesheet, "String", "", "Hours for a pay period"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildFirePropertyRecords() => new[]
+    {
+        Spec(FireLemmaPropertyKeys.Fireman, "String", "", "Firefighter persona"),
+        Spec(FireLemmaPropertyKeys.FireMarshall, "String", "", "Fire marshall inspector"),
+        Spec(FireLemmaPropertyKeys.FireTruck, "String", "", "Fire truck vehicle"),
+        Spec(FireLemmaPropertyKeys.Ladder, "String", "", "Ladder reach"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPersistencePropertyRecords() => new[]
+    {
+        Spec(PersistenceLemmaPropertyKeys.Checkpoint, "String", "", "Narrative checkpoint"),
+        Spec(PersistenceLemmaPropertyKeys.Rollback, "String", "", "Rewind rollback"),
+        Spec(PersistenceLemmaPropertyKeys.InstanceSave, "String", "", "Client instance save"),
+        Spec(PersistenceLemmaPropertyKeys.Subsave, "String", "", "Subsave reload"),
+        Spec(PersistenceLemmaPropertyKeys.FullSave, "String", "", "Full save with character progress"),
+        Spec(PersistenceLemmaPropertyKeys.PersistenceReview, "String", "", "Persistence review wizard"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildAudioRenderPropertyRecords() => new[]
+    {
+        Spec(AudioRenderLemmaPropertyKeys.AudioMuffler, "String", "", "Audio muffler design"),
+        Spec(AudioRenderLemmaPropertyKeys.SemiGloss, "String", "", "Semi-gloss slip layer"),
+    };
 
     public static LocalizationPropertySpecRecord[] BuildFrameShellInclusionPropertyRecords() => new[]
     {
@@ -1246,5 +1303,92 @@ public static class VoteLemmaPropertyKeys
     {
         "vote", "ballot", "recount", "tally",
         "queue", "queued", "address", "home-address", "randomly", "happily", "if-so", "property"
+    };
+}
+
+/// <summary>Lemma keys for staff schedules, shifts, and time off.</summary>
+public static class ScheduleLemmaPropertyKeys
+{
+    public const string Schedule = "schedule";
+    public const string Shift = "shift";
+    public const string TimeOff = "time-off";
+    public const string RoundRobin = "round-robin";
+    public const string Staff = "staff";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Schedule, Shift, TimeOff, RoundRobin, Staff
+    };
+}
+
+/// <summary>Lemma keys for paper sheets and form documents.</summary>
+public static class PaperFormLemmaPropertyKeys
+{
+    public const string Paper = "paper";
+    public const string PaperSheet = "paper-sheet";
+    public const string Form = "form";
+    public const string FormDocument = "form-document";
+    public const string Tear = "tear";
+    public const string Burn = "burn";
+    public const string Unburn = "unburn";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Paper, PaperSheet, Form, FormDocument, Tear, Burn, Unburn
+    };
+}
+
+/// <summary>Lemma keys for payroll books and paychecks.</summary>
+public static class PayrollLemmaPropertyKeys
+{
+    public const string Payroll = "payroll";
+    public const string Paycheck = "paycheck";
+    public const string Timesheet = "timesheet";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Payroll, Paycheck, Timesheet
+    };
+}
+
+/// <summary>Lemma keys for fire crews, marshalls, trucks, and ladders.</summary>
+public static class FireLemmaPropertyKeys
+{
+    public const string Fireman = "fireman";
+    public const string FireMarshall = "fire-marshall";
+    public const string FireTruck = "fire-truck";
+    public const string Ladder = "ladder";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Fireman, FireMarshall, FireTruck, Ladder
+    };
+}
+
+/// <summary>Lemma keys for checkpoints, rollbacks, and instance saves.</summary>
+public static class PersistenceLemmaPropertyKeys
+{
+    public const string Checkpoint = "checkpoint";
+    public const string Rollback = "rollback";
+    public const string InstanceSave = "instance-save";
+    public const string Subsave = "subsave";
+    public const string FullSave = "full-save";
+    public const string PersistenceReview = "persistence-review";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Checkpoint, Rollback, InstanceSave, Subsave, FullSave, PersistenceReview
+    };
+}
+
+/// <summary>Lemma keys for audio mufflers and semi-gloss slip layers.</summary>
+public static class AudioRenderLemmaPropertyKeys
+{
+    public const string AudioMuffler = "audio-muffler";
+    public const string SemiGloss = "semi-gloss";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        AudioMuffler, SemiGloss
     };
 }

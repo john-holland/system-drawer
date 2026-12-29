@@ -339,6 +339,39 @@ public class VocabularyBuiltInEditModeTests
     }
 
     [Test]
+    public void VocabularyBuiltInRegistry_Includes_GameSessionAndLegalCoreLemmas()
+    {
+        foreach (var term in GameSessionLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in LegalLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("game-session", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "game", "session" }));
+        Assert.AreEqual("local-save", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "local", "save" }));
+    }
+
+    [Test]
+    public void VocabularyBuiltInRegistry_Includes_SchedulePaperPayrollFirePersistenceLemmas()
+    {
+        foreach (var term in ScheduleLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PaperFormLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PayrollLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in FireLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PersistenceLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in AudioRenderLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("time-off", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "time", "off" }));
+        Assert.AreEqual("round-robin", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "round", "robin" }));
+        Assert.AreEqual("fire-marshall", BuiltInSynonyms.CanonicalizeToken("fire marshal"));
+        Assert.AreEqual("instance-save", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "instance", "save" }));
+        Assert.AreEqual("audio-muffler", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "audio", "muffler" }));
+    }
+
+    [Test]
     public void VocabularyBuiltInRegistry_Includes_VoteQueueLemmas()
     {
         foreach (var term in VoteLemmaPropertyKeys.LemmaPlaceholders)

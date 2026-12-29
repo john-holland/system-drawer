@@ -582,6 +582,12 @@ public sealed class StatisticalRetinueDao : MonoBehaviour, IStatisticalRetinueDa
     public StatPredicate Predicate(string id) => StatPredicateCatalog.Get(id);
     public StatCurve Curve(string id) => StatCurveCatalog.Get(id);
 
+    public string SaveClientGameInstance(string clientId, GameSaveMode mode)
+    {
+        GameInstanceStore store = GameInstanceStore.Instance ?? gameObject.AddComponent<GameInstanceStore>();
+        return store.SaveClientGameInstance(clientId, mode);
+    }
+
     public string TiltYesNoViaDao(ElectorateDemographics demo, bool actorPinned, string actorChoice, int seed)
     {
         var model = EnsureModel("vote.electorate", default) as ElectorateStatModel;

@@ -25,6 +25,7 @@ public sealed class PersonaShiftManager : MonoBehaviour
     public List<PersonaShiftSlot> shifts = new List<PersonaShiftSlot>();
     public BuildingRagdoll defaultBuilding;
     public CompanyRegistration company;
+    public ScheduleBook scheduleBook;
 
     void Awake()
     {
@@ -32,6 +33,8 @@ public sealed class PersonaShiftManager : MonoBehaviour
             defaultBuilding = GetComponent<BuildingRagdoll>();
         if (company == null)
             company = GetComponent<CompanyRegistration>();
+        if (scheduleBook == null)
+            scheduleBook = GetComponent<ScheduleBook>();
         if (shifts.Count == 0)
             SeedDefaultAirportShifts();
     }
@@ -61,6 +64,13 @@ public sealed class PersonaShiftManager : MonoBehaviour
             bool open = CronDue.IsActiveSchedule(slot.openCron, utcNow);
             bool closed = !string.IsNullOrEmpty(slot.closeCron) && CronDue.IsActiveSchedule(slot.closeCron, utcNow);
             bool shouldWork = open && !closed;
+            if (scheduleBook != null)
+            {
+                int minute = utcNow.Hour * 60 + utcNow.Minute;
+                ScheduleShift booked = scheduleBook.FindAt(utcNow.Year, utcNow.Month, utcNow.Day, minute);
+                if (booked != null)
+                    shouldWork = booked.staff.Contains(slot.personaKey) && !scheduleBook.IsTimeOff(slot.personaKey);
+            }
 
             if (shouldWork && !slot.isOnShift)
             {

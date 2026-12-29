@@ -40,6 +40,8 @@ public class SGBehaviorTreeNode : MonoBehaviour
     public PlacementLimitType placementLimitType = PlacementLimitType.Specific;
     [Tooltip("Max instances to place. For multiple rooms/containers, set > 1 (e.g. 8). Default 1 = only one instance.")]
     public int placementLimit = 1;
+    [Tooltip("When true, this node updates sub-instance games from the host.")]
+    public bool updateSubInstances = true;
     public int placementMin = 0;
     public int placementMax = 10;
     
@@ -120,20 +122,20 @@ public class SGBehaviorTreeNode : MonoBehaviour
         switch (placementLimitType)
         {
             case PlacementLimitType.Specific:
-                if (currentPlacementCount >= placementLimit)
+                if (currentPlacementCount >= MaskedAllotment(placementLimit))
                 {
                     return false;
                 }
                 break;
             case PlacementLimitType.Min:
                 // Can place if under min
-                if (currentPlacementCount >= placementMax)
+                if (currentPlacementCount >= MaskedAllotment(placementMax))
                 {
                     return false;
                 }
                 break;
             case PlacementLimitType.Max:
-                if (currentPlacementCount >= placementMax)
+                if (currentPlacementCount >= MaskedAllotment(placementMax))
                 {
                     return false;
                 }
@@ -164,28 +166,34 @@ public class SGBehaviorTreeNode : MonoBehaviour
         switch (placementLimitType)
         {
             case PlacementLimitType.Specific:
-                return currentPlacementCount >= placementLimit;
+                return currentPlacementCount >= MaskedAllotment(placementLimit);
             case PlacementLimitType.Max:
-                return currentPlacementCount >= placementMax;
+                return currentPlacementCount >= MaskedAllotment(placementMax);
             case PlacementLimitType.Min:
-                return currentPlacementCount >= placementMax;
+                return currentPlacementCount >= MaskedAllotment(placementMax);
             default:
                 return false;
         }
     }
     
+    static int MaskedAllotment(int limit)
+    {
+        GameInstanceStore store = GameInstanceStore.Instance;
+        return store != null ? store.AllotmentForMask(limit) : limit;
+    }
+
     /// <summary>Effective placement limit value (max count) for the current limit type. Used when perParentPlacementLimits is true to cap per-parent count.</summary>
     public int GetPlacementLimitValue()
     {
         switch (placementLimitType)
         {
             case PlacementLimitType.Specific:
-                return placementLimit;
+                return MaskedAllotment(placementLimit);
             case PlacementLimitType.Max:
             case PlacementLimitType.Min:
-                return placementMax;
+                return MaskedAllotment(placementMax);
             default:
-                return placementLimit;
+                return MaskedAllotment(placementLimit);
         }
     }
     
