@@ -132,6 +132,13 @@ public sealed class CivilSystemLattice
         if (id.Contains("law_office") || id.Contains("lawoffice") || id.Contains("lawyer")
             || id.Contains("attorneys_office") || id == "law_firm")
             return CivilSystemKind.LawOffice;
+        if (id.Contains("charity") || id.Contains("nonprofit") || id.Contains("non_profit")
+            || id.Contains("aarp") || id.Contains("foundation"))
+            return CivilSystemKind.Charity;
+        // HR before `_office` — "hr_office" would otherwise map as PrivateIndustry.
+        if (id == "hr" || id == "hr_office" || id.Contains("human_resources")
+            || id.StartsWith("hr_") || id.EndsWith("_hr"))
+            return CivilSystemKind.HumanResourcesOffice;
         if (id.Contains("private_industry") || id.Contains("office_building") || id.EndsWith("_office") || id.Contains("home_business")
             || id.Contains("coworking") || id.Contains("cowork"))
             return CivilSystemKind.PrivateIndustry;

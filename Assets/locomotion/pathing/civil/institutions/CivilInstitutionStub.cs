@@ -39,6 +39,10 @@ public sealed class CivilInstitutionStub : MonoBehaviour
             gameObject.AddComponent<LegalBuildingBootstrap>();
         else if (kind == CivilSystemKind.LawOffice && GetComponent<LawOfficeBootstrap>() == null)
             gameObject.AddComponent<LawOfficeBootstrap>();
+        else if (kind == CivilSystemKind.Charity && GetComponent<CharityBootstrap>() == null)
+            gameObject.AddComponent<CharityBootstrap>();
+        else if (kind == CivilSystemKind.HumanResourcesOffice && GetComponent<HumanResourcesOfficeBootstrap>() == null)
+            gameObject.AddComponent<HumanResourcesOfficeBootstrap>();
         else if ((kind == CivilSystemKind.VotingPlace || kind == CivilSystemKind.TownHall)
                  && GetComponent<VotingPlaceBootstrap>() == null)
             gameObject.AddComponent<VotingPlaceBootstrap>();

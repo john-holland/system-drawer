@@ -1,4 +1,4 @@
-import { initPump, onMessage, apiRequest, ring, getDeviceContext, scheduleRequest } from './telecom-message-pump.js';
+import { initPump, onMessage, apiRequest, ring, getDeviceContext, scheduleRequest, hrEmployeeRequest, serviceRosterRequest } from './telecom-message-pump.js';
 import { registerApp, openWindow } from './desktop-shell.js';
 
 initPump();
@@ -275,6 +275,34 @@ registerApp({
       btn.onclick = () => { tab = btn.getAttribute('data-tab'); render(); };
     });
     render();
+  },
+});
+
+registerApp({
+  id: 'HrEmployee',
+  title: 'HR Employees',
+  async mount(container) {
+    container.innerHTML = '<pre id="hr-out">Loading employees…</pre>';
+    try {
+      const payload = await hrEmployeeRequest({});
+      container.querySelector('#hr-out').textContent = JSON.stringify(payload, null, 2);
+    } catch (e) {
+      container.querySelector('#hr-out').textContent = e.message;
+    }
+  },
+});
+
+registerApp({
+  id: 'ServiceRoster',
+  title: 'Service Roster',
+  async mount(container) {
+    container.innerHTML = '<pre id="roster-out">Loading roster…</pre>';
+    try {
+      const payload = await serviceRosterRequest({});
+      container.querySelector('#roster-out').textContent = JSON.stringify(payload, null, 2);
+    } catch (e) {
+      container.querySelector('#roster-out').textContent = e.message;
+    }
   },
 });
 

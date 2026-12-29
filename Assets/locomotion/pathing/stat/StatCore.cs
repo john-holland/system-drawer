@@ -273,7 +273,7 @@ public enum CivilSystemKind
     Spa = 25, PrivateIndustry = 26, BarberShop = 27, FireStation = 28, BusDepot = 29,
     TransitHub = 30, Airport = 31, TrainStation = 32, GrainSilo = 33, RailMaintenanceDepot = 34,
     Park = 35, SanitationFacility = 36, Prison = 37, UnemploymentOffice = 38, CourtHouse = 39,
-    VotingPlace = 40, ClothingStore = 41, LawOffice = 42
+    VotingPlace = 40,     ClothingStore = 41, LawOffice = 42, Charity = 43, HumanResourcesOffice = 44
 }
 
 public enum CivilLodTier { FullSim = 0, Proxy = 1, Ghost = 2, Culled = 3 }
@@ -371,6 +371,9 @@ public sealed class CompanyRegistration : MonoBehaviour, ICompanyHost
     public string companyId;
     public string displayName;
     public string parentCompanyId;
+    public string companyTypeId;
+    public string staffingPrompt;
+    public bool useExecutiveRoles;
     public List<CompanyFundingSource> fundingSources = new List<CompanyFundingSource>();
     public List<RetinuePeckingEntry> staff = new List<RetinuePeckingEntry>();
 
@@ -428,6 +431,15 @@ public sealed class CompanyRegistration : MonoBehaviour, ICompanyHost
             companyId = gameObject.name;
         if (string.IsNullOrEmpty(displayName))
             displayName = companyId;
+        if (useExecutiveRoles)
+            CompanyExecutiveRoles.Ensure(this);
+        if (!string.IsNullOrEmpty(staffingPrompt))
+            FillStaffFromCohort();
+    }
+
+    public int FillStaffFromCohort(int count = 4)
+    {
+        return RetinueCohortSelector.FillCompany(this, staffingPrompt, count);
     }
 
     public Dictionary<string, object> ToDto()
@@ -449,6 +461,8 @@ public sealed class CompanyRegistration : MonoBehaviour, ICompanyHost
             ["companyId"] = companyId,
             ["displayName"] = displayName,
             ["parentCompanyId"] = parentCompanyId ?? "",
+            ["companyTypeId"] = companyTypeId ?? "",
+            ["staffingPrompt"] = staffingPrompt ?? "",
             ["staff"] = staffDto
         };
     }

@@ -24,7 +24,17 @@ public enum PayrollAccount
     PerkPayable,
     TaxWithholdingPayable,
     CompanyTaxExpense,
-    CompanyTaxPayable
+    CompanyTaxPayable,
+    DonationIncome,
+    CharitableAsset,
+    DonationPayable
+}
+
+public enum PayMode
+{
+    Salary = 0,
+    PerHour = 1,
+    PerChore = 2
 }
 
 public enum CoverageTier
@@ -93,7 +103,12 @@ public sealed class PerkInpaint
 public sealed class PayrollEmployee
 {
     public string personaKey = "employee";
+    public PayMode payMode = PayMode.Salary;
     public float gross = 1000f;
+    public float hourlyRate = 25f;
+    public float choreRate = 40f;
+    public float hoursThisPeriod;
+    public float choresThisPeriod;
     public CoverageTier tier = CoverageTier.Employee;
     public float employerHealth = 200f;
     public float employeeHealth = 40f;
@@ -119,7 +134,12 @@ public sealed class PayrollEmployee
         var copy = new PayrollEmployee
         {
             personaKey = personaKey,
+            payMode = payMode,
             gross = gross,
+            hourlyRate = hourlyRate,
+            choreRate = choreRate,
+            hoursThisPeriod = hoursThisPeriod,
+            choresThisPeriod = choresThisPeriod,
             tier = tier,
             employerHealth = employerHealth,
             employeeHealth = employeeHealth,
@@ -144,6 +164,15 @@ public sealed class PayrollEmployee
                 if (perks[i] != null)
                     copy.perks.Add(perks[i].Clone());
         return copy;
+    }
+
+    public float PeriodGross()
+    {
+        if (payMode == PayMode.PerHour)
+            return hourlyRate * hoursThisPeriod;
+        if (payMode == PayMode.PerChore)
+            return choreRate * choresThisPeriod;
+        return gross;
     }
 }
 
@@ -212,6 +241,52 @@ public sealed class PayrollBook : MonoBehaviour
         entryId = null;
         EnsureOpen();
         if (lines == null || !Accept(lines))
+            return false;
+        entryId = Commit(lines, narrativeSeconds);
+        return true;
+    }
+
+    public bool PostDonation(float amount, bool incoming, float narrativeSeconds, out string entryId)
+    {
+        entryId = null;
+        EnsureOpen();
+        if (amount <= 0f)
+            return false;
+        var lines = new List<PayrollLine>();
+        if (incoming)
+        {
+            Add(lines, PayrollAccount.Cash, amount, 0f, "donation-in");
+            Add(lines, PayrollAccount.DonationIncome, 0f, amount, "donation-in");
+        }
+        else
+        {
+            Add(lines, PayrollAccount.DonationPayable, amount, 0f, "donation-out");
+            Add(lines, PayrollAccount.Cash, 0f, amount, "donation-out");
+        }
+        if (!Accept(lines))
+            return false;
+        entryId = Commit(lines, narrativeSeconds);
+        return true;
+    }
+
+    public bool PostCharitableAsset(float amount, bool incoming, float narrativeSeconds, out string entryId)
+    {
+        entryId = null;
+        EnsureOpen();
+        if (amount <= 0f)
+            return false;
+        var lines = new List<PayrollLine>();
+        if (incoming)
+        {
+            Add(lines, PayrollAccount.CharitableAsset, amount, 0f, "charitable-asset-in");
+            Add(lines, PayrollAccount.DonationIncome, 0f, amount, "charitable-asset-in");
+        }
+        else
+        {
+            Add(lines, PayrollAccount.DonationPayable, amount, 0f, "charitable-asset-out");
+            Add(lines, PayrollAccount.CharitableAsset, 0f, amount, "charitable-asset-out");
+        }
+        if (!Accept(lines))
             return false;
         entryId = Commit(lines, narrativeSeconds);
         return true;
@@ -324,7 +399,7 @@ public sealed class PayrollBook : MonoBehaviour
         float eeHealth = person.employeeHealth * mult;
         float erDental = person.employerDental * mult;
         float eeDental = person.employeeDental * mult;
-        float gross = person.gross;
+        float gross = person.PeriodGross();
         float tradDollars = traditional * gross;
         float rothDollars = roth * gross;
         float hsaEeDollars = hsaEe * gross;
@@ -542,6 +617,7 @@ public sealed class PayrollBook : MonoBehaviour
             case PayrollAccount.PerkPayable:
             case PayrollAccount.TaxWithholdingPayable:
             case PayrollAccount.CompanyTaxPayable:
+            case PayrollAccount.DonationIncome:
                 return true;
             default:
                 return false;

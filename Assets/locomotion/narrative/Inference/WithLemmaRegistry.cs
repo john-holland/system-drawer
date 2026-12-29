@@ -155,6 +155,9 @@ namespace Locomotion.Narrative
             BuiltInSynonyms.RegisterAlias("coffeehouse", "cafe");
             BuiltInSynonyms.RegisterAlias("co working", "coworking");
             BuiltInSynonyms.RegisterAlias("coworking space", "coworking");
+            BuiltInSynonyms.RegisterAlias("non profit", "nonprofit");
+            BuiltInSynonyms.RegisterAlias("human resources", "hr");
+            BuiltInSynonyms.RegisterAlias("hr office", "hr");
         }
 
         public static string CanonicalizeDeictic(string token)

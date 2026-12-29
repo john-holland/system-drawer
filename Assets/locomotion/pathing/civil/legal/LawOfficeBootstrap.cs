@@ -33,6 +33,8 @@ public sealed class LawOfficeBootstrap : MonoBehaviour
             gameObject.AddComponent<PersonaShiftManager>();
         var company = GetComponent<LawyerOfficeCompany>();
         company.Ensure();
+        if (company.company != null && !string.IsNullOrEmpty(company.company.staffingPrompt))
+            company.company.FillStaffFromCohort();
         var shifts = GetComponent<PersonaShiftManager>();
         shifts.company = company.company;
         if (stub != null)

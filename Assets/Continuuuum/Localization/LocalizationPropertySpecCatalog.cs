@@ -94,6 +94,7 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         list.AddRange(BuildPersistencePropertyRecords());
         list.AddRange(BuildAudioRenderPropertyRecords());
         list.AddRange(BuildPoliceLawPropertyRecords());
+        list.AddRange(BuildCharityHrPropertyRecords());
         return list.ToArray();
     }
 
@@ -144,6 +145,22 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         Spec(PoliceLawLemmaPropertyKeys.Judge, "String", "", "Court judge"),
         Spec(PoliceLawLemmaPropertyKeys.Cafe, "String", "", "Cafe or coffee shop"),
         Spec(PoliceLawLemmaPropertyKeys.Coworking, "String", "", "Coworking workplace"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildCharityHrPropertyRecords() => new[]
+    {
+        Spec(CharityHrLemmaPropertyKeys.Democratized, "String", "", "Democratized application service"),
+        Spec(CharityHrLemmaPropertyKeys.Service, "String", "", "Paid service offer"),
+        Spec(CharityHrLemmaPropertyKeys.Charity, "String", "", "Charity or nonprofit venue"),
+        Spec(CharityHrLemmaPropertyKeys.Donation, "String", "", "Donation bookkeeping"),
+        Spec(CharityHrLemmaPropertyKeys.Nonprofit, "String", "", "Nonprofit company"),
+        Spec(CharityHrLemmaPropertyKeys.Cohort, "String", "", "Retinue cohort selection"),
+        Spec(CharityHrLemmaPropertyKeys.Hr, "String", "", "Human resources office"),
+        Spec(CharityHrLemmaPropertyKeys.Hiring, "String", "", "Hiring travel step"),
+        Spec(CharityHrLemmaPropertyKeys.Employee, "String", "", "Employee asset"),
+        Spec(CharityHrLemmaPropertyKeys.Ceo, "String", "", "Chief executive"),
+        Spec(CharityHrLemmaPropertyKeys.Coo, "String", "", "Chief operating officer"),
+        Spec(CharityHrLemmaPropertyKeys.Cto, "String", "", "Chief technology officer"),
     };
 
     public static LocalizationPropertySpecRecord[] BuildPersistencePropertyRecords() => new[]
@@ -1425,5 +1442,27 @@ public static class PoliceLawLemmaPropertyKeys
     public static readonly string[] LemmaPlaceholders =
     {
         Police, Investigate, Case, Chalk, LawOffice, Paralegal, Bailiff, Judge, Cafe, Coworking
+    };
+}
+
+/// <summary>Lemma keys for democratized services, charity, cohort staffing, and HR.</summary>
+public static class CharityHrLemmaPropertyKeys
+{
+    public const string Democratized = "democratized";
+    public const string Service = "service";
+    public const string Charity = "charity";
+    public const string Donation = "donation";
+    public const string Nonprofit = "nonprofit";
+    public const string Cohort = "cohort";
+    public const string Hr = "hr";
+    public const string Hiring = "hiring";
+    public const string Employee = "employee";
+    public const string Ceo = "ceo";
+    public const string Coo = "coo";
+    public const string Cto = "cto";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Democratized, Service, Charity, Donation, Nonprofit, Cohort, Hr, Hiring, Employee, Ceo, Coo, Cto
     };
 }

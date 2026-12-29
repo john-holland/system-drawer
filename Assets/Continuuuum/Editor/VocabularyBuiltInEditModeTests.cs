@@ -373,6 +373,10 @@ public class VocabularyBuiltInEditModeTests
             Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
         Assert.AreEqual("law-office", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "law", "office" }));
         Assert.AreEqual("cafe", BuiltInSynonyms.CanonicalizeToken("coffeehouse"));
+        foreach (var term in CharityHrLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("nonprofit", BuiltInSynonyms.CanonicalizeToken("non profit"));
+        Assert.AreEqual("hr", BuiltInSynonyms.CanonicalizeToken("human resources"));
     }
 
     [Test]

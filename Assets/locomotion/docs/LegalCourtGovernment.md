@@ -47,3 +47,11 @@ Lemma keys: court, constitution, scripture, chamber, rights, law, junta, announc
 `PoliceOfficerCard` + `PoliceCodaWarden` mirror fire duty: on shift and `!ignoreCoda`, keep sober and clear Eat/Toilet/TV/Drunk. Civic police predicates skip a public-drinking bust for a stuck-up officer and still pull over an illegal left turn. `InvestigateTravelAgent` prebakes investigate steps; `CaseTravelAgent` reuses those steps and adds exclusive case steps. `Chalk` subtracts SDF Max use from the stick. `DrawOutlineNode.sphDust` chooses SPH dust or decal-merged texture.
 
 `FireMarshallJusticeCard` modes: Subdue, StopFire, Yell, Requisition, Confiscate, Convince. Inspection prebake yells then confiscates a blocked egress.
+
+## Charity, HR, democratized services, cohort staffing
+
+`CivilSystemKind.Charity` (ids `charity`, `nonprofit`, `aarp`, `foundation`) bootstraps `CharityBootstrap` with donation payroll accounts, `CharityBioRhythm` (Egg charity 10–4 prompt, student cohort, SG4D actor filter), and `CharityTravelAgent` telecom attempt limits.
+
+`CivilSystemKind.HumanResourcesOffice` (ids `hr`, `hr_office`, `human_resources`) maps before the generic `_office` PrivateIndustry rule. `HiringTravelAgent` writes `EmployeeAsset`, `StatisticalRetinueDao` models `hr.employee` / `company.roles`, and Continuuuum `/api/civil/employees/{id}`.
+
+`RetinueCohortSelector` scores nearby retinues with `LocationPromptSearch`. `CompanyRegistration.FillStaffFromCohort` hires from `staffingPrompt`. Democratized services dispatch catalog chores and post hour/chore/salary pay through `PayrollBook`.

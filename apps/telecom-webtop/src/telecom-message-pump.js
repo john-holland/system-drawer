@@ -130,6 +130,37 @@ export function scheduleRequest(payload) {
   return Promise.resolve(book);
 }
 
+export function hrEmployeeRequest(payload) {
+  return bridgeAction('hr-employee', payload, { employees: [] });
+}
+
+export function serviceRosterRequest(payload) {
+  return bridgeAction('service-roster', payload, { roster: [] });
+}
+
+function bridgeAction(action, payload, fallback) {
+  const inUnity = !!(window.unityBridge || window.vuplex);
+  if (inUnity) {
+    const requestId = `r${++requestSeq}`;
+    return new Promise((resolve, reject) => {
+      pending.set(requestId, { resolve, reject });
+      postToHost({ action, requestId, payload: JSON.stringify(payload || {}) });
+      setTimeout(() => {
+        if (pending.has(requestId)) {
+          pending.delete(requestId);
+          reject(new Error('bridge timeout'));
+        }
+      }, 15000);
+    }).then((body) => {
+      if (typeof body === 'string') {
+        try { return JSON.parse(body); } catch { return fallback; }
+      }
+      return body || fallback;
+    });
+  }
+  return Promise.resolve(fallback);
+}
+
 export function ring(payload) {
   postToHost({ action: 'ring', payload });
 }

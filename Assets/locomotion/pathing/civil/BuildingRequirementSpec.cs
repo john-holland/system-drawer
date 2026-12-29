@@ -219,6 +219,19 @@ public sealed class BuildingRequirementSpec : ScriptableObject
             list.Add(Slot("gov_suite", "Gov suite", false));
             list.Add(Slot("company_suite", "Company suite", false));
         }
+        if (id.Contains("charity") || id.Contains("nonprofit") || id.Contains("foundation") || id.Contains("aarp"))
+        {
+            list.Add(Slot("donation_desk", "Donation desk", true));
+            list.Add(Slot("call_station", "Call / telecom station", true));
+            list.Add(Slot("meeting_room", "Meeting room", false));
+            list.Add(Slot("kitchen", "Optional kitchen", false));
+        }
+        if (id == "hr" || id.Contains("hr_office") || id.Contains("human_resources"))
+        {
+            list.Add(Slot("interview", "Interview room", true));
+            list.Add(Slot("records", "Records desk", true));
+            list.Add(Slot("kitchen", "Optional kitchen from parent", false));
+        }
         if (id.Contains("law_office") || id.Contains("lawoffice") || id.Contains("lawyer") || id.Contains("law_firm"))
         {
             list.Add(Slot("lawyer_desk", "Lawyer desk", true));

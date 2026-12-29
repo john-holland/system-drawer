@@ -251,6 +251,8 @@ public static class StatisticsModelFactory
         Register("culture.micro", s => new CultureStatModel(MicroCulture.CreateBacterial("default", s.cultureSpeciesId, s)));
         Register("culture.fungus", s => new CultureStatModel(MicroCulture.CreateFungal("default", s.cultureSpeciesId, s)));
         Register("culture.cellular", s => new CellularDemographicsModel(CellularDemographics.DefaultTissue()));
+        Register("hr.employee", _ => FeatureMapModel.FromFeatures("hr.employee", null));
+        Register("company.roles", _ => FeatureMapModel.FromFeatures("company.roles", null));
     }
 
     public static void Register(string modelId, Func<StatSeed, IStatisticsModel> ctor)

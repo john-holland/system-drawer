@@ -230,6 +230,11 @@ public static class VocabularyBuiltInRegistry
         string[] lawyerOfficeTags = { "civil", "legal", "office" };
         foreach (var w in new[] { "law-office", "lawyer", "paralegal", "cafe", "coworking", "bailiff", "judge", "stenographer" })
             Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, lawyerOfficeTags);
+        string[] charityHrTags = { "civil", "charity", "hr", "service" };
+        foreach (var w in new[] { "democratized", "service", "charity", "donation", "nonprofit", "cohort", "hr", "employee", "ceo", "coo", "cto" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, charityHrTags);
+        foreach (var w in new[] { "hiring" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, charityHrTags);
         foreach (var w in new[] { "subdue", "stop-fire", "yell", "requisition", "confiscate", "convince" })
             Add("verb", w, "verb", VocabularyBuiltInCategory.Action, fireTags);
         foreach (var w in new[] { "announce", "returned", "announce-rights-returned" })
