@@ -244,8 +244,11 @@ public class SGOctTree
             leafIds.Clear();
             leafIds.AddRange(keptIds);
         }
-        results.Clear();
-        results.AddRange(kept);
+        if (!ReferenceEquals(kept, results))
+        {
+            results.Clear();
+            results.AddRange(kept);
+        }
     }
 
     int MaskedMaxObjects()

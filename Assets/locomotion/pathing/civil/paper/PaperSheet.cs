@@ -152,7 +152,7 @@ public sealed class PaperSheet : MonoBehaviour
         }
         for (int i = shaderTextures.Count - 1; i >= 0; i--)
         {
-            if (shaderTextures[i] != null && shaderTextures[i].startNarrativeTime > restoredSeconds)
+            if (shaderTextures[i] != null && shaderTextures[i].startNarrativeTime + 0.0001f >= restoredSeconds)
                 shaderTextures.RemoveAt(i);
         }
         lastOpacity = SampleOpacity(restoredSeconds);

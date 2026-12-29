@@ -220,6 +220,8 @@ public static class FormTemplateExpander
         string token = "{{" + path + "}}";
         foreach (var el in root.Descendants())
         {
+            if (el.HasElements)
+                continue;
             if (el.Value != null && el.Value.IndexOf(token, StringComparison.Ordinal) >= 0)
             {
                 el.Value = el.Value.Replace(token, value ?? "");

@@ -229,8 +229,11 @@ public class SGQuadTree
             leafIds.Clear();
             leafIds.AddRange(keptIds);
         }
-        results.Clear();
-        results.AddRange(kept);
+        if (!ReferenceEquals(kept, results))
+        {
+            results.Clear();
+            results.AddRange(kept);
+        }
     }
 
     private void SearchRecursive(QuadTreeNode node, Bounds searchBounds, List<GameObject> results, List<string> leafIds)
