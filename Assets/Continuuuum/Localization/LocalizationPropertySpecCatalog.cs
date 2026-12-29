@@ -93,6 +93,7 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         list.AddRange(BuildFirePropertyRecords());
         list.AddRange(BuildPersistencePropertyRecords());
         list.AddRange(BuildAudioRenderPropertyRecords());
+        list.AddRange(BuildPoliceLawPropertyRecords());
         return list.ToArray();
     }
 
@@ -129,6 +130,20 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         Spec(FireLemmaPropertyKeys.FireMarshall, "String", "", "Fire marshall inspector"),
         Spec(FireLemmaPropertyKeys.FireTruck, "String", "", "Fire truck vehicle"),
         Spec(FireLemmaPropertyKeys.Ladder, "String", "", "Ladder reach"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPoliceLawPropertyRecords() => new[]
+    {
+        Spec(PoliceLawLemmaPropertyKeys.Police, "String", "", "Police station or officer"),
+        Spec(PoliceLawLemmaPropertyKeys.Investigate, "String", "", "Investigation step"),
+        Spec(PoliceLawLemmaPropertyKeys.Case, "String", "", "Case file step"),
+        Spec(PoliceLawLemmaPropertyKeys.Chalk, "String", "", "Chalk outline stick"),
+        Spec(PoliceLawLemmaPropertyKeys.LawOffice, "String", "", "Lawyer office venue"),
+        Spec(PoliceLawLemmaPropertyKeys.Paralegal, "String", "", "Paralegal staff"),
+        Spec(PoliceLawLemmaPropertyKeys.Bailiff, "String", "", "Court bailiff"),
+        Spec(PoliceLawLemmaPropertyKeys.Judge, "String", "", "Court judge"),
+        Spec(PoliceLawLemmaPropertyKeys.Cafe, "String", "", "Cafe or coffee shop"),
+        Spec(PoliceLawLemmaPropertyKeys.Coworking, "String", "", "Coworking workplace"),
     };
 
     public static LocalizationPropertySpecRecord[] BuildPersistencePropertyRecords() => new[]
@@ -1390,5 +1405,25 @@ public static class AudioRenderLemmaPropertyKeys
     public static readonly string[] LemmaPlaceholders =
     {
         AudioMuffler, SemiGloss
+    };
+}
+
+/// <summary>Lemma keys for police, law offices, and courtroom staff.</summary>
+public static class PoliceLawLemmaPropertyKeys
+{
+    public const string Police = "police";
+    public const string Investigate = "investigate";
+    public const string Case = "case";
+    public const string Chalk = "chalk";
+    public const string LawOffice = "law-office";
+    public const string Paralegal = "paralegal";
+    public const string Bailiff = "bailiff";
+    public const string Judge = "judge";
+    public const string Cafe = "cafe";
+    public const string Coworking = "coworking";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Police, Investigate, Case, Chalk, LawOffice, Paralegal, Bailiff, Judge, Cafe, Coworking
     };
 }

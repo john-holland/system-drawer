@@ -17,6 +17,7 @@ public sealed class CivilSystemLattice
         CivilSystemKind.PoliceStation,
         CivilSystemKind.Prison,
         CivilSystemKind.CourtHouse,
+        CivilSystemKind.LawOffice,
         CivilSystemKind.VotingPlace,
         CivilSystemKind.Church,
         CivilSystemKind.Library,
@@ -128,10 +129,16 @@ public sealed class CivilSystemLattice
         if (id.Contains("unemployment") || id.Contains("job_center") || id == "dol"
             || id.Contains("employment_office"))
             return CivilSystemKind.UnemploymentOffice;
-        if (id.Contains("private_industry") || id.Contains("office_building") || id.EndsWith("_office") || id.Contains("home_business")) return CivilSystemKind.PrivateIndustry;
+        if (id.Contains("law_office") || id.Contains("lawoffice") || id.Contains("lawyer")
+            || id.Contains("attorneys_office") || id == "law_firm")
+            return CivilSystemKind.LawOffice;
+        if (id.Contains("private_industry") || id.Contains("office_building") || id.EndsWith("_office") || id.Contains("home_business")
+            || id.Contains("coworking") || id.Contains("cowork"))
+            return CivilSystemKind.PrivateIndustry;
         // Bar after barber/hotel to avoid false positives on substrings.
         if (id == "bar" || id.EndsWith("_bar") || id.Contains("tavern") || id.Contains("pub")) return CivilSystemKind.Bar;
-        if (id.Contains("restaurant") || id.Contains("kitchen")) return CivilSystemKind.Kitchen;
+        if (id.Contains("restaurant") || id.Contains("kitchen") || id.Contains("cafe") || id.Contains("coffee"))
+            return CivilSystemKind.Kitchen;
         if (id.Contains("school")) return CivilSystemKind.School;
         if (id.Contains("police")) return CivilSystemKind.PoliceStation;
         if (id.Contains("prison") || id.Contains("jail") || id.Contains("corrections"))

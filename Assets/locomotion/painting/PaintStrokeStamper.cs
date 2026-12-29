@@ -63,20 +63,29 @@ public sealed class PaintStrokeStamper : MonoBehaviour
 
         AppendSdfSegment(brush, tip, uv, load, dryAlong, ink);
 
-        var hydro = canvas.Hydro;
-        if (hydro != null)
+        if (canvas.depositMode == PaintDepositMode.SphDust)
         {
-            hydro.surfaceTension = canvas.surfaceTension;
-            hydro.SeedFromStamp(tip, brush.loadedColor, load, wet01: load, count: 10);
-            if (brush.pileSource != null)
-                hydro.pileSource = brush.pileSource;
-            if (hydro.feedRidgeForceToNib && pen != null)
+            var hydro = canvas.Hydro;
+            if (hydro != null)
             {
-                if (hydro.nibFeedbackTarget == null)
-                    hydro.nibFeedbackTarget = pen;
-                hydro.Simulate(Time.fixedDeltaTime);
-                hydro.TryFeedRidgeForceToNib(pen);
+                hydro.surfaceTension = canvas.surfaceTension;
+                hydro.SeedFromStamp(tip, brush.loadedColor, load, wet01: load, count: 10);
+                if (brush.pileSource != null)
+                    hydro.pileSource = brush.pileSource;
+                if (hydro.feedRidgeForceToNib && pen != null)
+                {
+                    if (hydro.nibFeedbackTarget == null)
+                        hydro.nibFeedbackTarget = pen;
+                    hydro.Simulate(Time.fixedDeltaTime);
+                    hydro.TryFeedRidgeForceToNib(pen);
+                }
             }
+        }
+        else
+        {
+            var decal = canvas.transferDecal ?? canvas.GetComponent<PaintTransferDecal>();
+            var col = canvas.GetComponent<Collider>();
+            decal?.TryApply(col, tip, canvas.transform.forward, brush.loadedColor);
         }
 
         canvas.BindMaterials();

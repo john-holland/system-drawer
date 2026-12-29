@@ -222,6 +222,16 @@ public static class VocabularyBuiltInRegistry
         string[] audioRenderTags = { "audio", "render" };
         foreach (var w in new[] { "audio-muffler", "semi-gloss" })
             Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, audioRenderTags);
+        string[] policeTags = { "civil", "police" };
+        foreach (var w in new[] { "cop", "investigate", "case", "chalk" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, policeTags);
+        foreach (var w in new[] { "investigate" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, policeTags);
+        string[] lawyerOfficeTags = { "civil", "legal", "office" };
+        foreach (var w in new[] { "law-office", "lawyer", "paralegal", "cafe", "coworking", "bailiff", "judge", "stenographer" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, lawyerOfficeTags);
+        foreach (var w in new[] { "subdue", "stop-fire", "yell", "requisition", "confiscate", "convince" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, fireTags);
         foreach (var w in new[] { "announce", "returned", "announce-rights-returned" })
             Add("verb", w, "verb", VocabularyBuiltInCategory.Action, legalTags);
         string[] carpentryTags = { "civil", "carpentry", "door" };

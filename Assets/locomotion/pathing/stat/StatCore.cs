@@ -273,7 +273,7 @@ public enum CivilSystemKind
     Spa = 25, PrivateIndustry = 26, BarberShop = 27, FireStation = 28, BusDepot = 29,
     TransitHub = 30, Airport = 31, TrainStation = 32, GrainSilo = 33, RailMaintenanceDepot = 34,
     Park = 35, SanitationFacility = 36, Prison = 37, UnemploymentOffice = 38, CourtHouse = 39,
-    VotingPlace = 40, ClothingStore = 41
+    VotingPlace = 40, ClothingStore = 41, LawOffice = 42
 }
 
 public enum CivilLodTier { FullSim = 0, Proxy = 1, Ghost = 2, Culled = 3 }

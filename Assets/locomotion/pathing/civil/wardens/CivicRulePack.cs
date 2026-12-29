@@ -69,6 +69,15 @@ public sealed class CivicRulesHost : MonoBehaviour
     public string fireFormId;
     public float fireFineCap = 500f;
     public string fireStationRetinueId = "fire_station";
+    public string policeRetinueId = "police_station";
+    [Range(0f, 1f)] public float officerStuckUp01 = 0.5f;
+    public bool publicDrinkingObserved;
+    public bool illegalLeftTurnObserved;
+    public bool skipPublicDrinkingBust;
+    public bool emitLeftTurnPullOver;
+    public string fireMarshallJusticeMode;
+    public bool fireMarshallOccupantRefused;
+    public bool fireMarshallActiveFlame;
     public readonly PredicateRulesEngine engine = new PredicateRulesEngine();
     public readonly List<RuleWarning> warnings = new List<RuleWarning>();
 
@@ -124,6 +133,7 @@ public sealed class CivicRulesHost : MonoBehaviour
             payrollRule = new PayrollCivicRule();
         payrollRule.Apply(this);
         ApplyFire();
+        ApplyPolice();
         warnings.AddRange(engine.warnings);
         return warnings;
     }
@@ -149,6 +159,40 @@ public sealed class CivicRulesHost : MonoBehaviour
                 fireFormId = "fire_marshall_notice";
             engine.Warn("civic.fire.marshall", "fine " + fireFineAmount.ToString("0.###") + " form " + fireFormId);
         }
+        ApplyMarshallJustice();
+    }
+
+    void ApplyMarshallJustice()
+    {
+        if (fireMarshallActiveFlame)
+            fireMarshallJusticeMode = "StopFire";
+        else if (fireMarshallOccupantRefused)
+            fireMarshallJusticeMode = "Subdue";
+        else if (fireEgress != null)
+        {
+            for (int i = 0; i < fireEgress.Count; i++)
+            {
+                if (fireEgress[i] != null && !fireEgress[i].IsClear)
+                {
+                    fireMarshallJusticeMode = fireMarshallPromptSelected ? "Confiscate" : "Yell";
+                    break;
+                }
+            }
+        }
+        if (!string.IsNullOrEmpty(fireMarshallJusticeMode))
+            engine.Warn("civic.fire.marshall.justice", fireMarshallJusticeMode);
+    }
+
+    void ApplyPolice()
+    {
+        skipPublicDrinkingBust = officerStuckUp01 >= 0.7f && publicDrinkingObserved;
+        emitLeftTurnPullOver = illegalLeftTurnObserved && (officerStuckUp01 >= 0.7f || officerStuckUp01 <= 0.3f);
+        if (officerStuckUp01 <= 0.3f && publicDrinkingObserved)
+            skipPublicDrinkingBust = false;
+        if (skipPublicDrinkingBust)
+            engine.Warn("civic.police.drinking", "stuck-up officer skipped public drinking");
+        if (emitLeftTurnPullOver)
+            engine.Warn("civic.police.left-turn", "pull over");
     }
 
     List<string> EvaluationRetinues()
@@ -183,6 +227,17 @@ public sealed class CivicRulesHost : MonoBehaviour
             }
             if (!found)
                 ids.Add(fireStationRetinueId);
+        }
+        if (!string.IsNullOrEmpty(policeRetinueId))
+        {
+            bool found = false;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (string.Equals(ids[i], policeRetinueId, StringComparison.OrdinalIgnoreCase))
+                    found = true;
+            }
+            if (!found)
+                ids.Add(policeRetinueId);
         }
         return ids;
     }
@@ -397,6 +452,30 @@ public static class CivicRulePack
                 new PredicateTuple { targetKey = "host", memberName = "fireMarshallPromptSelected", compare = PredicateCompare.Equal, numberValue = 1f }
             },
             mutation = new RuleMutation { targetKey = "host", memberName = "fireFineAmount", op = MutationOp.ClampMax, amount = 500f }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.police.drinking",
+            priority = 4,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "officerStuckUp01", compare = PredicateCompare.GreaterThanOrEqual, numberValue = 0.7f },
+                new PredicateTuple { targetKey = "host", memberName = "publicDrinkingObserved", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { op = MutationOp.WarnOnly, text = "stuck-up skip drinking bust" }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.police.left-turn",
+            priority = 5,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "illegalLeftTurnObserved", compare = PredicateCompare.Equal, numberValue = 1f },
+                new PredicateTuple { targetKey = "host", memberName = "officerStuckUp01", compare = PredicateCompare.GreaterThanOrEqual, numberValue = 0.7f }
+            },
+            mutation = new RuleMutation { targetKey = "host", memberName = "emitLeftTurnPullOver", op = MutationOp.Set, amount = 1f }
         });
     }
 }

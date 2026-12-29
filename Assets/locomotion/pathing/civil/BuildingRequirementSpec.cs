@@ -219,6 +219,15 @@ public sealed class BuildingRequirementSpec : ScriptableObject
             list.Add(Slot("gov_suite", "Gov suite", false));
             list.Add(Slot("company_suite", "Company suite", false));
         }
+        if (id.Contains("law_office") || id.Contains("lawoffice") || id.Contains("lawyer") || id.Contains("law_firm"))
+        {
+            list.Add(Slot("lawyer_desk", "Lawyer desk", true));
+            list.Add(Slot("paralegal_desk", "Paralegal desk", true));
+            list.Add(Slot("meeting_room", "Meeting room", true));
+            list.Add(Slot("bathroom", "Bathroom", true));
+            list.Add(Slot("library_shelf", "Law library shelf", false));
+            list.Add(Slot("kitchen", "Optional kitchen / cafe", false));
+        }
         if (id == "spa" || id.StartsWith("spa_") || id.Contains("bathhouse"))
         {
             list.Add(Slot("front_desk", "Front desk", true));

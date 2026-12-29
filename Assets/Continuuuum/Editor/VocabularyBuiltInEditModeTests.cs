@@ -369,6 +369,10 @@ public class VocabularyBuiltInEditModeTests
         Assert.AreEqual("fire-marshall", BuiltInSynonyms.CanonicalizeToken("fire marshal"));
         Assert.AreEqual("instance-save", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "instance", "save" }));
         Assert.AreEqual("audio-muffler", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "audio", "muffler" }));
+        foreach (var term in PoliceLawLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("law-office", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "law", "office" }));
+        Assert.AreEqual("cafe", BuiltInSynonyms.CanonicalizeToken("coffeehouse"));
     }
 
     [Test]

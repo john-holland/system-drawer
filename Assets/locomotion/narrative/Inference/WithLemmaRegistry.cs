@@ -149,6 +149,12 @@ namespace Locomotion.Narrative
             BuiltInSynonyms.RegisterAlias("persistence review", "persistence-review");
             BuiltInSynonyms.RegisterAlias("audio muffler", "audio-muffler");
             BuiltInSynonyms.RegisterAlias("semi gloss", "semi-gloss");
+            BuiltInSynonyms.RegisterAlias("law office", "law-office");
+            BuiltInSynonyms.RegisterAlias("lawyers office", "law-office");
+            BuiltInSynonyms.RegisterAlias("coffee shop", "cafe");
+            BuiltInSynonyms.RegisterAlias("coffeehouse", "cafe");
+            BuiltInSynonyms.RegisterAlias("co working", "coworking");
+            BuiltInSynonyms.RegisterAlias("coworking space", "coworking");
         }
 
         public static string CanonicalizeDeictic(string token)

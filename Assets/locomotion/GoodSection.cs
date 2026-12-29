@@ -2184,6 +2184,9 @@ public class BuildingRagdoll : MonoBehaviour
     public BuildingHealthState Health = new BuildingHealthState();
     public DamagedObjectQueue damageQueue;
     [Range(0f, 1f)] public float enqueueDamageThreshold01 = 0.2f;
+    public List<RetinuePeckingEntry> staff = new List<RetinuePeckingEntry>();
+    public List<CompanyRegistration> subBusinesses = new List<CompanyRegistration>();
+    public List<RestaurantVenueRuntime> restaurantSpaces = new List<RestaurantVenueRuntime>();
 
     protected virtual void Awake()
     {

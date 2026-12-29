@@ -101,13 +101,15 @@ public sealed class LocationPromptSearch
 
     static bool Same(string a, string b)
     {
-        return !string.IsNullOrEmpty(a) && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+        return !string.IsNullOrEmpty(a)
+            && string.Equals(BuiltInSynonyms.CanonicalizeToken(a), BuiltInSynonyms.CanonicalizeToken(b), StringComparison.OrdinalIgnoreCase);
     }
 
     static bool ContainsWord(string sentence, string word)
     {
         return !string.IsNullOrEmpty(sentence) && !string.IsNullOrEmpty(word)
-            && sentence.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0;
+            && (sentence.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0
+                || sentence.IndexOf(BuiltInSynonyms.CanonicalizeToken(word), StringComparison.OrdinalIgnoreCase) >= 0);
     }
 
     void TryInterpret(string sentence, LocationPromptParse parse)
@@ -146,7 +148,7 @@ public sealed class LocationPromptSearch
             }
             if (Stop.Contains(token))
                 continue;
-            string stem = Stem(token);
+            string stem = Stem(BuiltInSynonyms.CanonicalizeToken(token));
             lastContent = stem;
             if (subject == null && !sawWho)
                 subject = stem;

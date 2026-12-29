@@ -69,6 +69,9 @@ namespace Continuuuum.Telecom
         /// <summary>Fired when webtop publishes UnityRenderPortal bounds2 anchors (CSS px + optional normalized UV).</summary>
         public static event Action<string> PortalBounds2Received;
 
+        /// <summary>Fired when webtop publishes points-at JSON or tagged word points.</summary>
+        public static event Action<string> PointsAtReceived;
+
         public async Task<TelecomBridgeResponse> HandleAsync(string json)
         {
             TelecomBridgeMessage msg;
@@ -92,6 +95,9 @@ namespace Continuuuum.Telecom
                     return Ok(msg.requestId, "{}");
                 case "portalBounds2":
                     PortalBounds2Received?.Invoke(msg.payload ?? "{}");
+                    return Ok(msg.requestId, "{}");
+                case "points-at":
+                    PointsAtReceived?.Invoke(msg.payload ?? "{}");
                     return Ok(msg.requestId, "{}");
                 case "schedule":
                     return HandleSchedule(msg);

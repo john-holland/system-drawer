@@ -6,6 +6,9 @@ using UnityEngine;
 public sealed class FireMarshallInspectionTravelAgent : TravelAgent
 {
     public FireMarshallInspectionCard inspection;
+    public List<FireEgressDefinition> egress = new List<FireEgressDefinition>();
+    public bool occupantRefused;
+    public bool activeFlame;
     public List<GoodSection> prebakedSteps = new List<GoodSection>();
 
     public List<GoodSection> Prebake(DispatchRequest request)
@@ -41,6 +44,42 @@ public sealed class FireMarshallInspectionTravelAgent : TravelAgent
                 isCivilGoal = true
             });
         }
+        AppendJusticeSteps();
         return prebakedSteps;
+    }
+
+    void AppendJusticeSteps()
+    {
+        GameObject building = inspection != null ? inspection.building : null;
+        if (activeFlame)
+            prebakedSteps.Add(FireMarshallJusticeCard.Generate(FireMarshallJusticeMode.StopFire, building));
+        bool blocked = false;
+        if (egress != null)
+        {
+            for (int i = 0; i < egress.Count; i++)
+            {
+                if (egress[i] != null && !egress[i].IsClear)
+                    blocked = true;
+            }
+        }
+        if (blocked)
+        {
+            prebakedSteps.Add(FireMarshallJusticeCard.Generate(FireMarshallJusticeMode.Yell, building));
+            var confiscate = FireMarshallJusticeCard.Generate(FireMarshallJusticeMode.Confiscate, building);
+            if (inspection != null)
+            {
+                confiscate.fineAmount = inspection.fineAmount;
+                confiscate.formId = inspection.formId;
+            }
+            prebakedSteps.Add(confiscate);
+        }
+        if (inspection != null && inspection.promptSelections != null && inspection.promptSelections.Count > 0 && !blocked && !activeFlame)
+        {
+            var convince = FireMarshallJusticeCard.Generate(FireMarshallJusticeMode.Convince, building);
+            convince.promptSelection = inspection.promptSelections[0];
+            prebakedSteps.Add(convince);
+        }
+        if (occupantRefused)
+            prebakedSteps.Add(FireMarshallJusticeCard.Generate(FireMarshallJusticeMode.Subdue, building));
     }
 }
