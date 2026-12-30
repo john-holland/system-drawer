@@ -95,6 +95,7 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         list.AddRange(BuildAudioRenderPropertyRecords());
         list.AddRange(BuildPoliceLawPropertyRecords());
         list.AddRange(BuildCharityHrPropertyRecords());
+        list.AddRange(BuildTrafficControlPropertyRecords());
         return list.ToArray();
     }
 
@@ -345,6 +346,16 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         Spec(StreetLightLemmaPropertyKeys.SpecRed, "Bool", "true", "Predicate/control red signal"),
         Spec(StreetLightLemmaPropertyKeys.SpecGreen, "Bool", "true", "Predicate/control green signal"),
         Spec(StreetLightLemmaPropertyKeys.SpecYellow, "Bool", "true", "Predicate/control yellow/amber signal"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildTrafficControlPropertyRecords() => new[]
+    {
+        Spec(RoadLaneLemmaPropertyKeys.SpeedLimit, "Float", "11", "Posted speed limit in meters per second"),
+        Spec(RoadLaneLemmaPropertyKeys.ObserveMargin, "Float", "18", "JusticeCard observe margin in meters"),
+        Spec(RoadLaneLemmaPropertyKeys.Wear, "String", "chalk", "Speed bump wear: chalk|roadside|scar"),
+        Spec(RoadLaneLemmaPropertyKeys.OneWay, "Bool", "false", "Stop zone covers the entire one-way road"),
+        Spec(RoadLaneLemmaPropertyKeys.TicketsIfYellowInIntersection, "Bool", "false", "Ticket a vehicle that is in the intersection while the light is yellow"),
+        Spec(StreetLightLemmaPropertyKeys.ChangedTo, "String", "red", "Stop light color red|green|yellow"),
     };
 
     public static LocalizationPropertySpecRecord[] BuildTasteNotesPropertyRecords() => new[]
@@ -993,8 +1004,16 @@ public static class RoadLaneLemmaPropertyKeys
         "road-lane", "sidewalk", "crosswalk", "curb", "grass-strip",
         "phone-pole", "street-wire", "wire-end", "hanging-shoes", "walk-button",
         "intersection", "road-sign", "jersey-barrier", "guard-rail",
-        "emergency-bar", "street-luminaire", "street-light", "traffic-signal"
+        "emergency-bar", "street-luminaire", "street-light", "traffic-signal",
+        "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light",
+        "speed-trap", "road-exit"
     };
+
+    public const string SpeedLimit = "speed-limit";
+    public const string ObserveMargin = "observe-margin";
+    public const string Wear = "wear";
+    public const string OneWay = "one-way";
+    public const string TicketsIfYellowInIntersection = "tickets-if-yellow-in-intersection";
 
     public const string LaneIndex = "lane-index";
     public const string Grid = "grid";

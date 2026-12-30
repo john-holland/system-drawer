@@ -806,6 +806,10 @@ public class JusticeCard : GoodSection
     [Range(0f, 1f)] public float snapDepression01;
     [Tooltip("Default civilian graft: flee unless ShouldRespondPhysically.")]
     public bool defaultFleeUnlessTriggered = true;
+    [Tooltip("JusticeCard observe radius for traffic chase events.")]
+    public float observeMarginM = 18f;
+    [Tooltip("Speed-zone / stop-light detail volume attached to this JusticeCard.")]
+    public Bounds4 detailVolume;
 
     public JusticeCard()
     {

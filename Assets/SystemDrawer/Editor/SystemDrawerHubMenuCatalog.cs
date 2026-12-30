@@ -128,6 +128,7 @@ internal static class SystemDrawerHubMenuCatalog
         new Entry("Civil", "Tax Remuneration", "Window/System Drawer/Tax Remuneration"),
         new Entry("Civil", "Rules Engine", "Window/System Drawer/Rules Engine"),
         new Entry("Civil", "Civic Rules Editor Wizard", "Window/System Drawer/Civic Rules Editor Wizard"),
+        new Entry("Civil", "Speed Bump Editor", "Window/System Drawer/Speed Bump Editor"),
         new Entry("Civil", "Form Editor", "Window/System Drawer/Form Editor"),
         new Entry("Civil", "Paper Sheet Prebake", "Window/System Drawer/Civil/Paper Sheet Prebake"),
         new Entry("Civil", "Schedule", "Window/System Drawer/Schedule"),

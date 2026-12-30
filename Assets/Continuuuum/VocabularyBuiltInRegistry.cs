@@ -288,7 +288,9 @@ public static class VocabularyBuiltInRegistry
                      "road-lane", "sidewalk", "crosswalk", "curb", "grass-strip",
                      "phone-pole", "street-wire", "wire-end", "hanging-shoes", "walk-button",
                      "intersection", "road-sign", "jersey-barrier", "guard-rail",
-                     "emergency-bar", "street-luminaire", "street-light", "traffic-signal"
+                     "emergency-bar", "street-luminaire", "street-light", "traffic-signal",
+                     "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light",
+                     "speed-trap", "road-exit"
                  })
             Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, roadTags);
 

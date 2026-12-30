@@ -14,6 +14,7 @@ public sealed class CivicRulesEditorWizardWindow : EditorWindow
         "Civic bindings",
         "Payroll bindings",
         "Retinues and rules",
+        "Traffic",
         "Tune"
     };
 
@@ -40,6 +41,9 @@ public sealed class CivicRulesEditorWizardWindow : EditorWindow
                 break;
             case 3:
                 DrawRules();
+                break;
+            case 4:
+                DrawTraffic();
                 break;
             default:
                 DrawTune();
@@ -122,6 +126,21 @@ public sealed class CivicRulesEditorWizardWindow : EditorWindow
         }
         if (GUILayout.Button("Open Rules Engine"))
             PredicateRulesWindow.Open(_host);
+    }
+
+    void DrawTraffic()
+    {
+        if (_host == null)
+            return;
+        _host.ticketsIfYellowInIntersection = EditorGUILayout.Toggle(
+            "Tickets if yellow in intersection", _host.ticketsIfYellowInIntersection);
+        _host.speedTrapThresholdMs = EditorGUILayout.FloatField("Speed trap threshold m/s", _host.speedTrapThresholdMs);
+        _host.trafficObserveMarginM = EditorGUILayout.FloatField("Observe margin", _host.trafficObserveMarginM);
+        _host.overspeedObserved = EditorGUILayout.Toggle("Overspeed observed", _host.overspeedObserved);
+        _host.ranStopSignObserved = EditorGUILayout.Toggle("Ran stop sign", _host.ranStopSignObserved);
+        _host.ranRedObserved = EditorGUILayout.Toggle("Ran red", _host.ranRedObserved);
+        _host.yellowUnsafeObserved = EditorGUILayout.Toggle("Yellow unsafe", _host.yellowUnsafeObserved);
+        _host.yellowInIntersectionObserved = EditorGUILayout.Toggle("Yellow in intersection", _host.yellowInIntersectionObserved);
     }
 
     void DrawTune()

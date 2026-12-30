@@ -1,3 +1,4 @@
+using Locomotion.Narrative;
 using UnityEngine;
 
 public static class CityPixelStampMaterializer
@@ -25,6 +26,9 @@ public static class CityPixelStampMaterializer
                     : StreetLightPrefabFactory.CreateTrafficSignalPhonePole(parent);
                 go.transform.SetPositionAndRotation(world, rot);
                 warden?.RefreshLights();
+                var lightZones = go.GetComponent<StopLightZones>() ?? go.AddComponent<StopLightZones>();
+                lightZones.lights = go.GetComponent<TrafficLightController>();
+                go.AddComponent<RoadLaneLemmaResolver>().placeholderName = "stop-light";
                 break;
             case CityPixelBrushKind.PhonePole:
                 go = s.signPrefab != null
@@ -120,6 +124,70 @@ public static class CityPixelStampMaterializer
                 if (s.kind == CityPixelBrushKind.Detour && Mathf.Approximately(s.stopPotential01, 1f))
                     pot.stopPotential01 = 0.85f;
                 go.AddComponent<RoadLaneLemmaResolver>().placeholderName = RoadLaneLemmaPropertyKeys.RoadSign;
+                if (s.kind == CityPixelBrushKind.StopSign)
+                {
+                    var potStop = go.GetComponent<SignStopPotential>();
+                    potStop.stopCard = TAStopSignCard.Generate(world, s.yawDegrees, s.signPrefab);
+                    var zone = go.GetComponent<StopSignZone>() ?? go.AddComponent<StopSignZone>();
+                    zone.approachYaw = s.yawDegrees;
+                    zone.oneWay = s.oneWay;
+                    zone.observeMarginM = s.observeMarginM > 0.1f ? s.observeMarginM : 16f;
+                    go.GetComponent<RoadLaneLemmaResolver>().placeholderName = "stop-sign";
+                }
+                break;
+            case CityPixelBrushKind.SpeedBump:
+                go = s.signPrefab != null
+                    ? Object.Instantiate(s.signPrefab, world, rot, parent)
+                    : new GameObject("SpeedBump");
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation(world, rot);
+                var bump = go.GetComponent<SpeedBump>() ?? go.AddComponent<SpeedBump>();
+                bump.speedLimitMs = s.speedLimitMs > 0.1f ? s.speedLimitMs : 6f;
+                bump.observeMarginM = s.observeMarginM > 0.1f ? s.observeMarginM : 14f;
+                var bumpTrap = go.GetComponent<SpeedTrapVolume>() ?? go.AddComponent<SpeedTrapVolume>();
+                bumpTrap.speedLimitMs = bump.speedLimitMs;
+                bump.trap = bumpTrap;
+                go.AddComponent<RoadLaneLemmaResolver>().placeholderName = "speed-bump";
+                break;
+            case CityPixelBrushKind.SpeedZone:
+                go = new GameObject("SpeedZone");
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation(world, rot);
+                var zoneComp = go.GetComponent<SpeedZone>() ?? go.AddComponent<SpeedZone>();
+                zoneComp.speedLimitMs = s.speedLimitMs > 0.1f ? s.speedLimitMs : 11f;
+                zoneComp.observeMarginM = s.observeMarginM > 0.1f ? s.observeMarginM : 18f;
+                zoneComp.zone = Bounds4.FromBoundsAndTime(new Bounds(world, s.zoneSize.sqrMagnitude > 0.1f ? s.zoneSize : new Vector3(12f, 4f, 24f)), 0f, 1e6f);
+                var zoneTrap = go.GetComponent<SpeedTrapVolume>() ?? go.AddComponent<SpeedTrapVolume>();
+                zoneTrap.speedLimitMs = zoneComp.speedLimitMs;
+                zoneTrap.volume = zoneComp.zone;
+                zoneComp.trap = zoneTrap;
+                if (s.signPrefab != null)
+                {
+                    var sign = Object.Instantiate(s.signPrefab, world + Vector3.right * 2f, rot, parent);
+                    zoneComp.speedLimitSign = sign;
+                    zoneComp.signCard = TASignCard.Generate(TASignKind.Custom, sign.transform.position);
+                }
+                go.AddComponent<RoadLaneLemmaResolver>().placeholderName = "speed-zone";
+                break;
+            case CityPixelBrushKind.SpeedLimitSign:
+                go = s.signPrefab != null
+                    ? Object.Instantiate(s.signPrefab, world, rot, parent)
+                    : new GameObject("SpeedLimitSign");
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation(world, rot);
+                var signPot = go.GetComponent<SignStopPotential>() ?? go.AddComponent<SignStopPotential>();
+                signPot.stopPotential01 = 0.35f;
+                signPot.signCard = TASignCard.Generate(TASignKind.Custom, world);
+                go.AddComponent<RoadLaneLemmaResolver>().placeholderName = "speed-limit";
+                break;
+            case CityPixelBrushKind.RoadExit:
+                go = new GameObject("RoadExit");
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation(world, rot);
+                var exit = go.GetComponent<TrafficExitVolume>() ?? go.AddComponent<TrafficExitVolume>();
+                exit.exitId = string.IsNullOrEmpty(s.zoneId) ? "exit" : s.zoneId;
+                exit.volume = Bounds4.FromBoundsAndTime(new Bounds(world, s.zoneSize.sqrMagnitude > 0.1f ? s.zoneSize : new Vector3(6f, 3f, 8f)), 0f, 1e6f);
+                go.AddComponent<RoadLaneLemmaResolver>().placeholderName = "road-exit";
                 break;
             case CityPixelBrushKind.Bridge:
             case CityPixelBrushKind.BridgeAndUnderpass:

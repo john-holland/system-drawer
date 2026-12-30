@@ -189,7 +189,8 @@ public class VocabularyBuiltInEditModeTests
         string[] terms =
         {
             "road-lane", "sidewalk", "phone-pole", "street-wire", "hanging-shoes",
-            "jersey-barrier", "emergency-bar", "street-light", "traffic-signal"
+            "jersey-barrier", "emergency-bar", "street-light", "traffic-signal",
+            "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light", "speed-trap", "road-exit"
         };
         foreach (var term in terms)
         {

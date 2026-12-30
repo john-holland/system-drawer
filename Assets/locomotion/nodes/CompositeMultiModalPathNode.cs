@@ -421,6 +421,11 @@ public class CompositeMultiModalPathNode : BehaviorTreeNode
         DrivingPhysicsCardSolver drivingSolver = tree != null ? tree.GetComponentInParent<DrivingPhysicsCardSolver>() : null;
         HierarchicalPathingSolver pathSolver = pathfindingSolver;
 
+        GameObject yellowGo = new GameObject("TrafficYellowStop");
+        yellowGo.transform.SetParent(legNode.transform, worldPositionStays: false);
+        TrafficYellowStopNode yellow = yellowGo.AddComponent<TrafficYellowStopNode>();
+        legNode.children.Add(yellow);
+
         foreach (Vector3 wp in seg.waypoints)
         {
             GameObject go = new GameObject($"DriveWaypoint_{legNode.children.Count}");

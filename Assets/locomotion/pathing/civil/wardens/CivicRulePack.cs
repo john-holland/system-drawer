@@ -75,6 +75,18 @@ public sealed class CivicRulesHost : MonoBehaviour
     public bool illegalLeftTurnObserved;
     public bool skipPublicDrinkingBust;
     public bool emitLeftTurnPullOver;
+    public bool overspeedObserved;
+    public bool ranStopSignObserved;
+    public bool ranRedObserved;
+    public bool yellowUnsafeObserved;
+    public bool yellowInIntersectionObserved;
+    public bool ticketsIfYellowInIntersection;
+    public float speedTrapThresholdMs = 8f;
+    public float trafficObserveMarginM = 18f;
+    public bool emitOverspeedPullOver;
+    public bool emitStopSignPullOver;
+    public bool emitRedLightPullOver;
+    public bool emitYellowChase;
     public string fireMarshallJusticeMode;
     public bool fireMarshallOccupantRefused;
     public bool fireMarshallActiveFlame;
@@ -134,6 +146,7 @@ public sealed class CivicRulesHost : MonoBehaviour
         payrollRule.Apply(this);
         ApplyFire();
         ApplyPolice();
+        ApplyTraffic();
         warnings.AddRange(engine.warnings);
         return warnings;
     }
@@ -193,6 +206,24 @@ public sealed class CivicRulesHost : MonoBehaviour
             engine.Warn("civic.police.drinking", "stuck-up officer skipped public drinking");
         if (emitLeftTurnPullOver)
             engine.Warn("civic.police.left-turn", "pull over");
+    }
+
+    void ApplyTraffic()
+    {
+        emitOverspeedPullOver = overspeedObserved;
+        emitStopSignPullOver = ranStopSignObserved;
+        emitRedLightPullOver = ranRedObserved;
+        emitYellowChase = yellowUnsafeObserved || (ticketsIfYellowInIntersection && yellowInIntersectionObserved);
+        if (emitOverspeedPullOver)
+            engine.Warn("civic.traffic.overspeed", "pull over");
+        if (emitStopSignPullOver)
+            engine.Warn("civic.traffic.stop-sign", "pull over");
+        if (emitRedLightPullOver)
+            engine.Warn("civic.traffic.red-light", "pull over");
+        if (emitYellowChase)
+            engine.Warn("civic.traffic.yellow", "chase");
+        if (!ticketsIfYellowInIntersection && yellowInIntersectionObserved && !ranRedObserved)
+            engine.Warn("civic.traffic.yellow-in-intersection", "legal yellow entry");
     }
 
     List<string> EvaluationRetinues()
@@ -476,6 +507,50 @@ public static class CivicRulePack
                 new PredicateTuple { targetKey = "host", memberName = "officerStuckUp01", compare = PredicateCompare.GreaterThanOrEqual, numberValue = 0.7f }
             },
             mutation = new RuleMutation { targetKey = "host", memberName = "emitLeftTurnPullOver", op = MutationOp.Set, amount = 1f }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.traffic.overspeed",
+            priority = 5,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "overspeedObserved", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { targetKey = "host", memberName = "emitOverspeedPullOver", op = MutationOp.Set, amount = 1f }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.traffic.stop-sign",
+            priority = 5,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "ranStopSignObserved", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { targetKey = "host", memberName = "emitStopSignPullOver", op = MutationOp.Set, amount = 1f }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.traffic.red-light",
+            priority = 5,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "ranRedObserved", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { targetKey = "host", memberName = "emitRedLightPullOver", op = MutationOp.Set, amount = 1f }
+        });
+        engine.AddRule(new PredicateRule
+        {
+            ruleId = "civic.traffic.yellow",
+            priority = 4,
+            retinueIds = new List<string> { "police_station" },
+            predicates = new List<PredicateTuple>
+            {
+                new PredicateTuple { targetKey = "host", memberName = "yellowUnsafeObserved", compare = PredicateCompare.Equal, numberValue = 1f }
+            },
+            mutation = new RuleMutation { op = MutationOp.WarnOnly, text = "stop if safe" }
         });
     }
 }
