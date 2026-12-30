@@ -133,6 +133,31 @@ namespace Locomotion.Narrative
             BuiltInSynonyms.RegisterAlias("door chip pan", "door-chip-pan");
             BuiltInSynonyms.RegisterAlias("lathe frame bed", "lathe-frame-bed");
             BuiltInSynonyms.RegisterAlias("lathe shell cover", "lathe-shell-cover");
+            BuiltInSynonyms.RegisterAlias("game session", "game-session");
+            BuiltInSynonyms.RegisterAlias("local save", "local-save");
+            BuiltInSynonyms.RegisterAlias("save server to local", "save-server-to-local");
+            BuiltInSynonyms.RegisterAlias("local server", "local-server");
+            BuiltInSynonyms.RegisterAlias("time off", "time-off");
+            BuiltInSynonyms.RegisterAlias("round robin", "round-robin");
+            BuiltInSynonyms.RegisterAlias("paper sheet", "paper-sheet");
+            BuiltInSynonyms.RegisterAlias("form document", "form-document");
+            BuiltInSynonyms.RegisterAlias("fire marshall", "fire-marshall");
+            BuiltInSynonyms.RegisterAlias("fire marshal", "fire-marshall");
+            BuiltInSynonyms.RegisterAlias("fire truck", "fire-truck");
+            BuiltInSynonyms.RegisterAlias("instance save", "instance-save");
+            BuiltInSynonyms.RegisterAlias("full save", "full-save");
+            BuiltInSynonyms.RegisterAlias("persistence review", "persistence-review");
+            BuiltInSynonyms.RegisterAlias("audio muffler", "audio-muffler");
+            BuiltInSynonyms.RegisterAlias("semi gloss", "semi-gloss");
+            BuiltInSynonyms.RegisterAlias("law office", "law-office");
+            BuiltInSynonyms.RegisterAlias("lawyers office", "law-office");
+            BuiltInSynonyms.RegisterAlias("coffee shop", "cafe");
+            BuiltInSynonyms.RegisterAlias("coffeehouse", "cafe");
+            BuiltInSynonyms.RegisterAlias("co working", "coworking");
+            BuiltInSynonyms.RegisterAlias("coworking space", "coworking");
+            BuiltInSynonyms.RegisterAlias("non profit", "nonprofit");
+            BuiltInSynonyms.RegisterAlias("human resources", "hr");
+            BuiltInSynonyms.RegisterAlias("hr office", "hr");
         }
 
         public static string CanonicalizeDeictic(string token)

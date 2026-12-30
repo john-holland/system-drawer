@@ -806,6 +806,10 @@ public class JusticeCard : GoodSection
     [Range(0f, 1f)] public float snapDepression01;
     [Tooltip("Default civilian graft: flee unless ShouldRespondPhysically.")]
     public bool defaultFleeUnlessTriggered = true;
+    [Tooltip("JusticeCard observe radius for traffic chase events.")]
+    public float observeMarginM = 18f;
+    [Tooltip("Speed-zone / stop-light detail volume attached to this JusticeCard.")]
+    public Bounds4 detailVolume;
 
     public JusticeCard()
     {
@@ -2079,6 +2083,7 @@ public sealed class ConsentWarden : MonoBehaviour
     [Range(0f, 1f)] public float wRights;
     [Range(0f, 1f)] public float maxPhysicality01 = 0.95f;
     [Range(0f, 1f)] public float lastScore01 = 1f;
+    public System.Collections.Generic.List<WardenLimitKv> limits = new System.Collections.Generic.List<WardenLimitKv>();
     public float Allow01() => Evaluate();
     public float Evaluate()
     {
@@ -2087,6 +2092,8 @@ public sealed class ConsentWarden : MonoBehaviour
             wTheo, theocraticWarden != null ? theocraticWarden.Allow01() : 0f, theocraticWarden != null,
             wJust, justiceWarden != null ? justiceWarden.Allow01() : 0f, justiceWarden != null,
             wRights, rightsWarden != null ? rightsWarden.Allow01() : 0f, rightsWarden != null);
+        if (WardenLimitKv.TryRead(limits, "consent", out float consentLimit))
+            lastScore01 = Mathf.Min(lastScore01, consentLimit);
         maxPhysicality01 = lastScore01;
         return lastScore01;
     }
@@ -2181,6 +2188,9 @@ public class BuildingRagdoll : MonoBehaviour
     public BuildingHealthState Health = new BuildingHealthState();
     public DamagedObjectQueue damageQueue;
     [Range(0f, 1f)] public float enqueueDamageThreshold01 = 0.2f;
+    public List<RetinuePeckingEntry> staff = new List<RetinuePeckingEntry>();
+    public List<CompanyRegistration> subBusinesses = new List<CompanyRegistration>();
+    public List<RestaurantVenueRuntime> restaurantSpaces = new List<RestaurantVenueRuntime>();
 
     protected virtual void Awake()
     {

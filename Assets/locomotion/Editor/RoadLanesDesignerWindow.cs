@@ -43,6 +43,10 @@ public sealed class RoadLanesDesignerWindow : EditorWindow
         CityPixelBrushKind.Debris,
         CityPixelBrushKind.Intersection,
         CityPixelBrushKind.StopSign,
+        CityPixelBrushKind.SpeedBump,
+        CityPixelBrushKind.SpeedZone,
+        CityPixelBrushKind.SpeedLimitSign,
+        CityPixelBrushKind.RoadExit,
         CityPixelBrushKind.Sign,
         CityPixelBrushKind.Eraser
     };

@@ -24,6 +24,10 @@ public sealed class PoliceStationBootstrap : MonoBehaviour
             gameObject.AddComponent<CompanyRegistration>();
         if (GetComponent<CivilVenueAmenities>() == null)
             gameObject.AddComponent<CivilVenueAmenities>();
+        if (GetComponent<PoliceCodaWarden>() == null)
+            gameObject.AddComponent<PoliceCodaWarden>();
+        if (GetComponent<CivicRulesHost>() == null)
+            gameObject.AddComponent<CivicRulesHost>();
         if (ViolenceTelecomHint.Instance == null && FindFirstObjectByType<ViolenceTelecomHint>() == null)
         {
             var hintGo = new GameObject("ViolenceTelecomHint");

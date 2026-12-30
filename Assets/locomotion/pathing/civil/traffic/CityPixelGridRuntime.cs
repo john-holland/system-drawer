@@ -48,6 +48,9 @@ public sealed class CityPixelGridRuntime : MonoBehaviour
             _lastMaterializedFrame = ActiveFrameIndex;
         }
         ApplySignHintsToAgents();
+        var traffic = GetComponent<TrafficControlRuntime>() ?? gameObject.AddComponent<TrafficControlRuntime>();
+        traffic.trafficWarden = warden;
+        traffic.Scan(clock != null ? NarrativeCalendarMath.DateTimeToSeconds(clock.Now) : Time.time);
     }
 
     public int ResolveFrameIndex()
@@ -229,6 +232,8 @@ public sealed class CityPixelGridRuntime : MonoBehaviour
         timing.ApplyTo(ctrl);
         var decorator = go.GetComponent<TrafficLightPoleDecorator>() ?? go.AddComponent<TrafficLightPoleDecorator>();
         decorator.controller = ctrl;
+        var lightZones = go.GetComponent<StopLightZones>() ?? go.AddComponent<StopLightZones>();
+        lightZones.lights = ctrl;
         decorator.createHeadsIfMissing = true;
         decorator.EnsureHeads();
         var lot = go.GetComponent<IntersectionLot>() ?? go.AddComponent<IntersectionLot>();

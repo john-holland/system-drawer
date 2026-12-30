@@ -11,6 +11,14 @@ public sealed class CourtSystemBioRhythm : MonoBehaviour
     [Range(0f, 1f)] public float sessionOpen01 = 0.5f;
     [Range(0f, 1f)] public float docketStress01 = 0.3f;
     [Range(0f, 1f)] public float audienceFill01 = 0.4f;
+    public JudgeBioRhythm judgeBio;
+    public BailiffBioRhythm bailiffBio;
+    public StenographerBioRhythm stenographerBio;
+    public Transform judgeStation;
+    public Transform bailiffStation;
+    public Transform stenographerStation;
+    public Transform policeStation;
+    public CourtAudioCard audioCard;
 
     void Awake()
     {
@@ -36,5 +44,8 @@ public sealed class CourtSystemBioRhythm : MonoBehaviour
             courtWarden.docketStress01 = docketStress01;
             courtWarden.audienceFill01 = audienceFill01;
         }
+        judgeBio?.Tick(utcNow);
+        bailiffBio?.Tick(utcNow);
+        stenographerBio?.Tick(utcNow);
     }
 }

@@ -27,6 +27,13 @@ public sealed class FireWarden : MonoBehaviour
     public readonly List<FireTargetScore> targets = new List<FireTargetScore>();
     public float totalWaterDemandLiters;
     public int trucksReleased;
+    public readonly List<FireFighterCard> assignedCrew = new List<FireFighterCard>();
+    public readonly List<FiremanDispatcherCallinRequestCard> callins = new List<FiremanDispatcherCallinRequestCard>();
+    public readonly List<FiremanPulloutCard> pullouts = new List<FiremanPulloutCard>();
+    public BurningBuildingStation lastIncident;
+    public Vector3 lastVictimHintWorld;
+    public string lastVictimPersonaKey;
+    public bool ladderRequired;
 
     void Awake()
     {
@@ -56,8 +63,59 @@ public sealed class FireWarden : MonoBehaviour
         Retally();
         if (bio != null)
             bio.alert01 = Mathf.Clamp01(bio.alert01 + 0.3f);
+        OpenIncident(source);
         TryReleaseTrucks();
         RequestHospital();
+    }
+
+    public BurningBuildingStation OpenIncident(GameObject source)
+    {
+        lastIncident = BurningBuildingStation.EnsureOn(source);
+        assignedCrew.Clear();
+        callins.Clear();
+        pullouts.Clear();
+        ladderRequired = false;
+        if (bio == null)
+            return lastIncident;
+        Vector3 opening = source != null ? source.transform.position + Vector3.up * 6f : Vector3.up * 6f;
+        float ladderLength = LongestLadderMeters();
+        for (int i = 0; i < bio.firefighters.Count; i++)
+        {
+            FireFighterCard duty = bio.firefighters[i];
+            if (duty == null || !duty.onShift)
+                continue;
+            var callin = bio.CallIn(duty.personaKey);
+            FireLadderReach.Prebake(callin, source, opening, ladderLength);
+            if (callin.ladderRequired)
+                ladderRequired = true;
+            if (lastIncident != null)
+            {
+                var slot = lastIncident.Assign(duty.personaKey);
+                if (slot != null)
+                {
+                    duty.assignedStationId = slot.stationId;
+                    callin.incidentStationId = slot.stationId;
+                }
+            }
+            duty.arrangement = FireFighterArrangement.Responding;
+            assignedCrew.Add(duty);
+            callins.Add(callin);
+        }
+        return lastIncident;
+    }
+
+    float LongestLadderMeters()
+    {
+        float longest = 0f;
+        var trucks = station != null ? station.trucks : null;
+        if (trucks == null)
+            return 0f;
+        for (int i = 0; i < trucks.Count; i++)
+        {
+            if (trucks[i] != null && trucks[i].carriesLadder)
+                longest = Mathf.Max(longest, trucks[i].ladderLengthMeters);
+        }
+        return longest;
     }
 
     public void IngestThreatCard(ThreatCard card)
@@ -84,17 +142,30 @@ public sealed class FireWarden : MonoBehaviour
         if (trucks == null || trucks.Count == 0) return false;
         float remaining = totalWaterDemandLiters;
         trucksReleased = 0;
+        GameObject fireTarget = targets.Count > 0 ? targets[0].target : null;
+        Vector3 park = lastIncident != null
+            ? FireLadderReach.AssessParkWorld(fireTarget, lastIncident.transform.position)
+            : (fireTarget != null ? fireTarget.transform.position : Vector3.zero);
+        if (ladderRequired)
+            ReleaseMatching(trucks, ref remaining, fireTarget, park, true);
+        ReleaseMatching(trucks, ref remaining, fireTarget, park, false);
+        return trucksReleased > 0;
+    }
+
+    void ReleaseMatching(List<FireTruckVehicleRagdoll> trucks, ref float remaining, GameObject fireTarget, Vector3 park, bool ladderOnly)
+    {
         for (int i = 0; i < trucks.Count && remaining > 0f; i++)
         {
             var t = trucks[i];
             if (t == null || !t.available) continue;
-            t.DispatchToFire(targets.Count > 0 ? targets[0].target : null, remaining);
+            if (ladderOnly && !t.carriesLadder) continue;
+            t.DispatchToFire(fireTarget, remaining);
             float take = Mathf.Min(t.waterTankLiters, remaining);
             bio.ConsumeWater(take);
             remaining -= take;
             trucksReleased++;
+            pullouts.Add(FiremanPulloutCard.GenerateParked(t, park, ladderRequired && t.carriesLadder));
         }
-        return trucksReleased > 0;
     }
 
     /// <summary>Ordered spray stops — shorter sprays as priority drops (stub for SG4D).</summary>
@@ -147,6 +218,10 @@ public sealed class FireWarden : MonoBehaviour
 
     public void RegisterVictimHint(string personaKey, Vector3 worldPos)
     {
+        lastVictimPersonaKey = personaKey;
+        lastVictimHintWorld = worldPos;
+        if (lastIncident != null)
+            lastIncident.RegisterVictimHint(personaKey, worldPos);
         targets.Add(new FireTargetScore
         {
             target = null,

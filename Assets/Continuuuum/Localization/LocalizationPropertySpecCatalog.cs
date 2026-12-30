@@ -87,8 +87,98 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         list.AddRange(BuildUtilityPropertyRecords());
         list.AddRange(BuildFrameShellInclusionPropertyRecords());
         list.AddRange(BuildSewingPropertyRecords());
+        list.AddRange(BuildSchedulePropertyRecords());
+        list.AddRange(BuildPaperFormPropertyRecords());
+        list.AddRange(BuildPayrollPropertyRecords());
+        list.AddRange(BuildFirePropertyRecords());
+        list.AddRange(BuildPersistencePropertyRecords());
+        list.AddRange(BuildAudioRenderPropertyRecords());
+        list.AddRange(BuildPoliceLawPropertyRecords());
+        list.AddRange(BuildCharityHrPropertyRecords());
+        list.AddRange(BuildTrafficControlPropertyRecords());
         return list.ToArray();
     }
+
+    public static LocalizationPropertySpecRecord[] BuildSchedulePropertyRecords() => new[]
+    {
+        Spec(ScheduleLemmaPropertyKeys.Schedule, "String", "", "Staff schedule book"),
+        Spec(ScheduleLemmaPropertyKeys.Shift, "String", "", "Named shift with start and end"),
+        Spec(ScheduleLemmaPropertyKeys.TimeOff, "String", "", "Personnel excluded from shifts"),
+        Spec(ScheduleLemmaPropertyKeys.RoundRobin, "String", "", "Rotating staff fill"),
+        Spec(ScheduleLemmaPropertyKeys.Staff, "String", "", "Persona key on a shift"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPaperFormPropertyRecords() => new[]
+    {
+        Spec(PaperFormLemmaPropertyKeys.Paper, "String", "", "Paper sheet"),
+        Spec(PaperFormLemmaPropertyKeys.PaperSheet, "String", "", "Sectioned paper sheet"),
+        Spec(PaperFormLemmaPropertyKeys.Form, "String", "", "Form document"),
+        Spec(PaperFormLemmaPropertyKeys.FormDocument, "String", "", "Markdown form with history"),
+        Spec(PaperFormLemmaPropertyKeys.Tear, "String", "", "Tear a paper section"),
+        Spec(PaperFormLemmaPropertyKeys.Burn, "String", "", "Burn a paper section"),
+        Spec(PaperFormLemmaPropertyKeys.Unburn, "String", "", "Restore a burned section"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPayrollPropertyRecords() => new[]
+    {
+        Spec(PayrollLemmaPropertyKeys.Payroll, "String", "", "Payroll book"),
+        Spec(PayrollLemmaPropertyKeys.Paycheck, "String", "", "Issued paycheck"),
+        Spec(PayrollLemmaPropertyKeys.Timesheet, "String", "", "Hours for a pay period"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildFirePropertyRecords() => new[]
+    {
+        Spec(FireLemmaPropertyKeys.Fireman, "String", "", "Firefighter persona"),
+        Spec(FireLemmaPropertyKeys.FireMarshall, "String", "", "Fire marshall inspector"),
+        Spec(FireLemmaPropertyKeys.FireTruck, "String", "", "Fire truck vehicle"),
+        Spec(FireLemmaPropertyKeys.Ladder, "String", "", "Ladder reach"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPoliceLawPropertyRecords() => new[]
+    {
+        Spec(PoliceLawLemmaPropertyKeys.Police, "String", "", "Police station or officer"),
+        Spec(PoliceLawLemmaPropertyKeys.Investigate, "String", "", "Investigation step"),
+        Spec(PoliceLawLemmaPropertyKeys.Case, "String", "", "Case file step"),
+        Spec(PoliceLawLemmaPropertyKeys.Chalk, "String", "", "Chalk outline stick"),
+        Spec(PoliceLawLemmaPropertyKeys.LawOffice, "String", "", "Lawyer office venue"),
+        Spec(PoliceLawLemmaPropertyKeys.Paralegal, "String", "", "Paralegal staff"),
+        Spec(PoliceLawLemmaPropertyKeys.Bailiff, "String", "", "Court bailiff"),
+        Spec(PoliceLawLemmaPropertyKeys.Judge, "String", "", "Court judge"),
+        Spec(PoliceLawLemmaPropertyKeys.Cafe, "String", "", "Cafe or coffee shop"),
+        Spec(PoliceLawLemmaPropertyKeys.Coworking, "String", "", "Coworking workplace"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildCharityHrPropertyRecords() => new[]
+    {
+        Spec(CharityHrLemmaPropertyKeys.Democratized, "String", "", "Democratized application service"),
+        Spec(CharityHrLemmaPropertyKeys.Service, "String", "", "Paid service offer"),
+        Spec(CharityHrLemmaPropertyKeys.Charity, "String", "", "Charity or nonprofit venue"),
+        Spec(CharityHrLemmaPropertyKeys.Donation, "String", "", "Donation bookkeeping"),
+        Spec(CharityHrLemmaPropertyKeys.Nonprofit, "String", "", "Nonprofit company"),
+        Spec(CharityHrLemmaPropertyKeys.Cohort, "String", "", "Retinue cohort selection"),
+        Spec(CharityHrLemmaPropertyKeys.Hr, "String", "", "Human resources office"),
+        Spec(CharityHrLemmaPropertyKeys.Hiring, "String", "", "Hiring travel step"),
+        Spec(CharityHrLemmaPropertyKeys.Employee, "String", "", "Employee asset"),
+        Spec(CharityHrLemmaPropertyKeys.Ceo, "String", "", "Chief executive"),
+        Spec(CharityHrLemmaPropertyKeys.Coo, "String", "", "Chief operating officer"),
+        Spec(CharityHrLemmaPropertyKeys.Cto, "String", "", "Chief technology officer"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildPersistencePropertyRecords() => new[]
+    {
+        Spec(PersistenceLemmaPropertyKeys.Checkpoint, "String", "", "Narrative checkpoint"),
+        Spec(PersistenceLemmaPropertyKeys.Rollback, "String", "", "Rewind rollback"),
+        Spec(PersistenceLemmaPropertyKeys.InstanceSave, "String", "", "Client instance save"),
+        Spec(PersistenceLemmaPropertyKeys.Subsave, "String", "", "Subsave reload"),
+        Spec(PersistenceLemmaPropertyKeys.FullSave, "String", "", "Full save with character progress"),
+        Spec(PersistenceLemmaPropertyKeys.PersistenceReview, "String", "", "Persistence review wizard"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildAudioRenderPropertyRecords() => new[]
+    {
+        Spec(AudioRenderLemmaPropertyKeys.AudioMuffler, "String", "", "Audio muffler design"),
+        Spec(AudioRenderLemmaPropertyKeys.SemiGloss, "String", "", "Semi-gloss slip layer"),
+    };
 
     public static LocalizationPropertySpecRecord[] BuildFrameShellInclusionPropertyRecords() => new[]
     {
@@ -256,6 +346,16 @@ public sealed class LocalizationPropertySpecCatalog : ScriptableObject
         Spec(StreetLightLemmaPropertyKeys.SpecRed, "Bool", "true", "Predicate/control red signal"),
         Spec(StreetLightLemmaPropertyKeys.SpecGreen, "Bool", "true", "Predicate/control green signal"),
         Spec(StreetLightLemmaPropertyKeys.SpecYellow, "Bool", "true", "Predicate/control yellow/amber signal"),
+    };
+
+    public static LocalizationPropertySpecRecord[] BuildTrafficControlPropertyRecords() => new[]
+    {
+        Spec(RoadLaneLemmaPropertyKeys.SpeedLimit, "Float", "11", "Posted speed limit in meters per second"),
+        Spec(RoadLaneLemmaPropertyKeys.ObserveMargin, "Float", "18", "JusticeCard observe margin in meters"),
+        Spec(RoadLaneLemmaPropertyKeys.Wear, "String", "chalk", "Speed bump wear: chalk|roadside|scar"),
+        Spec(RoadLaneLemmaPropertyKeys.OneWay, "Bool", "false", "Stop zone covers the entire one-way road"),
+        Spec(RoadLaneLemmaPropertyKeys.TicketsIfYellowInIntersection, "Bool", "false", "Ticket a vehicle that is in the intersection while the light is yellow"),
+        Spec(StreetLightLemmaPropertyKeys.ChangedTo, "String", "red", "Stop light color red|green|yellow"),
     };
 
     public static LocalizationPropertySpecRecord[] BuildTasteNotesPropertyRecords() => new[]
@@ -904,8 +1004,16 @@ public static class RoadLaneLemmaPropertyKeys
         "road-lane", "sidewalk", "crosswalk", "curb", "grass-strip",
         "phone-pole", "street-wire", "wire-end", "hanging-shoes", "walk-button",
         "intersection", "road-sign", "jersey-barrier", "guard-rail",
-        "emergency-bar", "street-luminaire", "street-light", "traffic-signal"
+        "emergency-bar", "street-luminaire", "street-light", "traffic-signal",
+        "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light",
+        "speed-trap", "road-exit"
     };
+
+    public const string SpeedLimit = "speed-limit";
+    public const string ObserveMargin = "observe-margin";
+    public const string Wear = "wear";
+    public const string OneWay = "one-way";
+    public const string TicketsIfYellowInIntersection = "tickets-if-yellow-in-intersection";
 
     public const string LaneIndex = "lane-index";
     public const string Grid = "grid";
@@ -1246,5 +1354,134 @@ public static class VoteLemmaPropertyKeys
     {
         "vote", "ballot", "recount", "tally",
         "queue", "queued", "address", "home-address", "randomly", "happily", "if-so", "property"
+    };
+}
+
+/// <summary>Lemma keys for staff schedules, shifts, and time off.</summary>
+public static class ScheduleLemmaPropertyKeys
+{
+    public const string Schedule = "schedule";
+    public const string Shift = "shift";
+    public const string TimeOff = "time-off";
+    public const string RoundRobin = "round-robin";
+    public const string Staff = "staff";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Schedule, Shift, TimeOff, RoundRobin, Staff
+    };
+}
+
+/// <summary>Lemma keys for paper sheets and form documents.</summary>
+public static class PaperFormLemmaPropertyKeys
+{
+    public const string Paper = "paper";
+    public const string PaperSheet = "paper-sheet";
+    public const string Form = "form";
+    public const string FormDocument = "form-document";
+    public const string Tear = "tear";
+    public const string Burn = "burn";
+    public const string Unburn = "unburn";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Paper, PaperSheet, Form, FormDocument, Tear, Burn, Unburn
+    };
+}
+
+/// <summary>Lemma keys for payroll books and paychecks.</summary>
+public static class PayrollLemmaPropertyKeys
+{
+    public const string Payroll = "payroll";
+    public const string Paycheck = "paycheck";
+    public const string Timesheet = "timesheet";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Payroll, Paycheck, Timesheet
+    };
+}
+
+/// <summary>Lemma keys for fire crews, marshalls, trucks, and ladders.</summary>
+public static class FireLemmaPropertyKeys
+{
+    public const string Fireman = "fireman";
+    public const string FireMarshall = "fire-marshall";
+    public const string FireTruck = "fire-truck";
+    public const string Ladder = "ladder";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Fireman, FireMarshall, FireTruck, Ladder
+    };
+}
+
+/// <summary>Lemma keys for checkpoints, rollbacks, and instance saves.</summary>
+public static class PersistenceLemmaPropertyKeys
+{
+    public const string Checkpoint = "checkpoint";
+    public const string Rollback = "rollback";
+    public const string InstanceSave = "instance-save";
+    public const string Subsave = "subsave";
+    public const string FullSave = "full-save";
+    public const string PersistenceReview = "persistence-review";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Checkpoint, Rollback, InstanceSave, Subsave, FullSave, PersistenceReview
+    };
+}
+
+/// <summary>Lemma keys for audio mufflers and semi-gloss slip layers.</summary>
+public static class AudioRenderLemmaPropertyKeys
+{
+    public const string AudioMuffler = "audio-muffler";
+    public const string SemiGloss = "semi-gloss";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        AudioMuffler, SemiGloss
+    };
+}
+
+/// <summary>Lemma keys for police, law offices, and courtroom staff.</summary>
+public static class PoliceLawLemmaPropertyKeys
+{
+    public const string Police = "police";
+    public const string Investigate = "investigate";
+    public const string Case = "case";
+    public const string Chalk = "chalk";
+    public const string LawOffice = "law-office";
+    public const string Paralegal = "paralegal";
+    public const string Bailiff = "bailiff";
+    public const string Judge = "judge";
+    public const string Cafe = "cafe";
+    public const string Coworking = "coworking";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Police, Investigate, Case, Chalk, LawOffice, Paralegal, Bailiff, Judge, Cafe, Coworking
+    };
+}
+
+/// <summary>Lemma keys for democratized services, charity, cohort staffing, and HR.</summary>
+public static class CharityHrLemmaPropertyKeys
+{
+    public const string Democratized = "democratized";
+    public const string Service = "service";
+    public const string Charity = "charity";
+    public const string Donation = "donation";
+    public const string Nonprofit = "nonprofit";
+    public const string Cohort = "cohort";
+    public const string Hr = "hr";
+    public const string Hiring = "hiring";
+    public const string Employee = "employee";
+    public const string Ceo = "ceo";
+    public const string Coo = "coo";
+    public const string Cto = "cto";
+
+    public static readonly string[] LemmaPlaceholders =
+    {
+        Democratized, Service, Charity, Donation, Nonprofit, Cohort, Hr, Hiring, Employee, Ceo, Coo, Cto
     };
 }

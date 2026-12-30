@@ -143,6 +143,16 @@ public class TAIntersectionCard : TravelAgentCard
         hints.stopHoldSec = stopHoldSec;
         hints.preferWalkAcross = preferWalkAcross;
         hints.signalApproachId = signalApproachId;
+        if (lightController != null)
+        {
+            var zones = lightController.GetComponent<StopLightZones>();
+            if (zones != null)
+            {
+                string color = zones.ColorName();
+                if (color == "red") hints.yield01 = 1f;
+                else if (color == "yellow") hints.yield01 = Mathf.Max(hints.yield01, zones.yellowSafeStopScore01);
+            }
+        }
     }
 
     public override void ApplyToActor(GameObject actor, float threat01, SocialSkills social = null)
@@ -153,6 +163,18 @@ public class TAIntersectionCard : TravelAgentCard
             ApplyLanePolicy(ta);
             ta.intersectionYield01 = yield01;
             ta.preferWalkAcross = preferWalkAcross;
+            if (lightController != null)
+            {
+                var zones = lightController.GetComponent<StopLightZones>();
+                if (zones != null)
+                {
+                    ta.trafficLightColor = zones.ColorName();
+                    ta.yellowSafeStop01 = zones.yellowSafeStopScore01;
+                    var zone = zones.ZoneForPhase(lightController.Phase);
+                    if (zone != null)
+                        ta.zoneSpeedLimitMs = zone.speedLimitMs;
+                }
+            }
         }
         base.ApplyToActor(actor, threat01, social);
     }

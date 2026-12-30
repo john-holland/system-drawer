@@ -747,6 +747,74 @@
     extraHost.appendChild(btn);
   }
 
+  function headerAccordionMetrics(scroll) {
+    var header = scroll.querySelector('.continuuuum-header');
+    if (!header) return { min: 0, max: 0, row: 0 };
+    var headerBox = header.getBoundingClientRect();
+    var nodes = header.querySelectorAll('a, button, summary, select, input, label, .continuuuum-header-brand');
+    var items = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest('[hidden]')) continue;
+      var box = el.getBoundingClientRect();
+      if (box.width < 1 || box.height < 1) continue;
+      items.push({
+        top: box.top - headerBox.top,
+        bottom: box.bottom - headerBox.top,
+      });
+    }
+    var max = Math.ceil(header.scrollHeight);
+    if (!items.length) return { min: max, max: max, row: max };
+    var firstTop = items[0].top;
+    for (var t = 1; t < items.length; t++) firstTop = Math.min(firstTop, items[t].top);
+    var firstBottom = 0;
+    for (var b = 0; b < items.length; b++) {
+      if (items[b].top <= firstTop + 6) firstBottom = Math.max(firstBottom, items[b].bottom);
+    }
+    var padBottom = parseFloat(window.getComputedStyle(header).paddingBottom) || 0;
+    var min = Math.min(max, Math.ceil(firstBottom + padBottom));
+    var row = Math.max(1, Math.ceil(firstBottom - firstTop));
+    return { min: min, max: max, row: row };
+  }
+
+  function applyHeaderAccordionHeight(scroll, height, metrics) {
+    var next = Math.max(metrics.min, Math.min(metrics.max, Math.round(height)));
+    scroll.style.height = next + 'px';
+    scroll.classList.toggle('is-expanded', next >= metrics.max - 1);
+    scroll.scrollTop = 0;
+    return next;
+  }
+
+  function mountHeaderAccordion(root) {
+    var scroll = root.querySelector('.continuuuum-header-scroll');
+    if (!scroll) return;
+    var height = 0;
+
+    function refresh(keepHeight) {
+      var metrics = headerAccordionMetrics(scroll);
+      if (!keepHeight || !height) height = metrics.min;
+      height = applyHeaderAccordionHeight(scroll, height, metrics);
+      scroll._continuuuumHeaderMetrics = metrics;
+    }
+
+    scroll.addEventListener('wheel', function (ev) {
+      var metrics = headerAccordionMetrics(scroll);
+      var current = scroll.clientHeight || height || metrics.min;
+      if (ev.deltaY > 0 && current < metrics.max - 1) {
+        ev.preventDefault();
+        height = applyHeaderAccordionHeight(scroll, current + metrics.row, metrics);
+      } else if (ev.deltaY < 0 && current > metrics.min + 1) {
+        ev.preventDefault();
+        height = applyHeaderAccordionHeight(scroll, current - metrics.row, metrics);
+      }
+    }, { passive: false });
+
+    window.addEventListener('resize', function () { refresh(true); });
+    root._continuuuumHeaderAccordion = { refresh: refresh };
+    refresh(false);
+    requestAnimationFrame(function () { refresh(false); });
+  }
+
   function mount(optsOrRoot, maybeOpts) {
     var opts = {};
     if (
@@ -822,11 +890,13 @@
     }
 
     root.innerHTML =
-      '<header class="continuuuum-header continuuuum-header--' + esc(theme) + '">' +
-        '<div class="continuuuum-header-brand"><a href="' + esc(urls.library) + '">Continuuuum</a></div>' +
-        '<nav class="continuuuum-header-apps">' + appsHtml + '</nav>' +
-        '<div class="continuuuum-header-extra"></div>' +
-      '</header>' +
+      '<div class="continuuuum-header-scroll">' +
+        '<header class="continuuuum-header continuuuum-header--' + esc(theme) + '">' +
+          '<div class="continuuuum-header-brand"><a href="' + esc(urls.library) + '">Continuuuum</a></div>' +
+          '<nav class="continuuuum-header-apps">' + appsHtml + '</nav>' +
+          '<div class="continuuuum-header-extra"></div>' +
+        '</header>' +
+      '</div>' +
       subnavHtml;
 
     var extraHost = root.querySelector('.continuuuum-header-extra');
@@ -865,9 +935,11 @@
         if (!nav) return;
         nav.innerHTML = renderAppsHtml();
         bindAppClicks(nav);
+        if (root._continuuuumHeaderAccordion) root._continuuuumHeaderAccordion.refresh(true);
       });
     }
 
+    mountHeaderAccordion(root);
     mountPreorderBanner(root);
     mountChatPanel(document.body);
 

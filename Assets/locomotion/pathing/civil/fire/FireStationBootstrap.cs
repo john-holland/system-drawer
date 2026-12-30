@@ -20,6 +20,8 @@ public sealed class FireStationBootstrap : MonoBehaviour
             gameObject.AddComponent<FirehouseBioRhythm>();
         if (GetComponent<FireWarden>() == null)
             gameObject.AddComponent<FireWarden>();
+        if (GetComponent<FiremanCodaWarden>() == null)
+            gameObject.AddComponent<FiremanCodaWarden>();
         if (GetComponent<CompanyRegistration>() == null)
             gameObject.AddComponent<CompanyRegistration>();
         if (GetComponent<CivilVenueAmenities>() == null)

@@ -188,8 +188,55 @@ public static class VocabularyBuiltInRegistry
         foreach (var w in new[] { "randomly", "happily", "if-so" })
             Add("adv", w, "adverb", VocabularyBuiltInCategory.DiscourseCausality, voteQueueTags);
         string[] legalTags = { "civil", "legal" };
-        foreach (var w in new[] { "geneva-conventions", "torture", "respects-geneva-conventions", "rights-returned" })
+        foreach (var w in new[]
+                 {
+                     "court", "constitution", "scripture", "chamber", "rights", "law", "junta",
+                     "geneva-conventions", "torture", "respects-geneva-conventions", "rights-returned"
+                 })
             Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, legalTags);
+        string[] sessionTags = { "civil", "session", "save" };
+        foreach (var w in new[] { "game-session", "local-save", "save-server-to-local", "local-server" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, sessionTags);
+        foreach (var w in new[] { "saving", "loading", "save", "load" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, sessionTags);
+        string[] scheduleTags = { "civil", "schedule" };
+        foreach (var w in new[] { "schedule", "shift", "time-off", "round-robin", "staff" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, scheduleTags);
+        Add("verb", "schedule", "verb", VocabularyBuiltInCategory.Action, scheduleTags);
+        string[] paperTags = { "civil", "paper", "form" };
+        foreach (var w in new[] { "paper", "paper-sheet", "form", "form-document" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, paperTags);
+        foreach (var w in new[] { "tear", "burn", "unburn" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, paperTags);
+        string[] payrollTags = { "civil", "payroll" };
+        foreach (var w in new[] { "payroll", "paycheck", "timesheet" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, payrollTags);
+        string[] fireTags = { "civil", "fire" };
+        foreach (var w in new[] { "fireman", "fire-marshall", "fire-truck", "ladder" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, fireTags);
+        string[] persistTags = { "civil", "persist" };
+        foreach (var w in new[] { "checkpoint", "rollback", "instance-save", "subsave", "full-save", "persistence-review" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, persistTags);
+        foreach (var w in new[] { "checkpoint", "rollback" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, persistTags);
+        string[] audioRenderTags = { "audio", "render" };
+        foreach (var w in new[] { "audio-muffler", "semi-gloss" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, audioRenderTags);
+        string[] policeTags = { "civil", "police" };
+        foreach (var w in new[] { "cop", "investigate", "case", "chalk" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, policeTags);
+        foreach (var w in new[] { "investigate" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, policeTags);
+        string[] lawyerOfficeTags = { "civil", "legal", "office" };
+        foreach (var w in new[] { "law-office", "lawyer", "paralegal", "cafe", "coworking", "bailiff", "judge", "stenographer" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, lawyerOfficeTags);
+        string[] charityHrTags = { "civil", "charity", "hr", "service" };
+        foreach (var w in new[] { "democratized", "service", "charity", "donation", "nonprofit", "cohort", "hr", "employee", "ceo", "coo", "cto" })
+            Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, charityHrTags);
+        foreach (var w in new[] { "hiring" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, charityHrTags);
+        foreach (var w in new[] { "subdue", "stop-fire", "yell", "requisition", "confiscate", "convince" })
+            Add("verb", w, "verb", VocabularyBuiltInCategory.Action, fireTags);
         foreach (var w in new[] { "announce", "returned", "announce-rights-returned" })
             Add("verb", w, "verb", VocabularyBuiltInCategory.Action, legalTags);
         string[] carpentryTags = { "civil", "carpentry", "door" };
@@ -241,7 +288,9 @@ public static class VocabularyBuiltInRegistry
                      "road-lane", "sidewalk", "crosswalk", "curb", "grass-strip",
                      "phone-pole", "street-wire", "wire-end", "hanging-shoes", "walk-button",
                      "intersection", "road-sign", "jersey-barrier", "guard-rail",
-                     "emergency-bar", "street-luminaire", "street-light", "traffic-signal"
+                     "emergency-bar", "street-luminaire", "street-light", "traffic-signal",
+                     "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light",
+                     "speed-trap", "road-exit"
                  })
             Add("noun", w, "noun", VocabularyBuiltInCategory.Subject, roadTags);
 

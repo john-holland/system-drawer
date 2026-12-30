@@ -19,25 +19,23 @@ services:
       - "5050:5050"
 
 
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     environment:
-
-
       CONTINUUUUM_DB: /data/continuuuum.db
-
-
+      CONTINUUUUM_REPO: /opt/continuuuum
+      CONTINUUUUM_LIBRARY_UPLOADS: /data/library_uploads
+      PYTHONPATH: /app/Scripts:/opt/continuuuum:/opt/usc
       TELECOM_FRAME_BACKEND: icp_mock
-
-
       TELECOM_FRAME_BASE_URL: http://telecom-frame-processor:4943
 
-
     volumes:
-
-
       - telecom-data:/data
-
-
       - ../../telecom:/app/telecom:ro
+      - ../../Scripts:/app/Scripts:ro
+      - ${CONTINUUUUM_HOST_REPO:-../../../continuuuum}:/opt/continuuuum:ro
+      - ${USC_HOST_REPO:-../../../unified-semantic-compressor}:/opt/usc:ro
 
 
 

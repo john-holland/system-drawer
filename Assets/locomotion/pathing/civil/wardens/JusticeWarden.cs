@@ -54,6 +54,8 @@ public sealed class JusticeWarden : MonoBehaviour
             lastScore01 = Mathf.Clamp01(lastScore01 * 0.8f + thr * 0.2f);
         }
 
+        if (WardenLimitKv.TryRead(limits, "justice", out float justiceLimit))
+            lastScore01 = Mathf.Min(lastScore01, justiceLimit);
         if (lastScore01 >= 0.67f) lastAction = JusticeWardenAction.Allow;
         else if (lastScore01 >= 0.34f) lastAction = JusticeWardenAction.Caution;
         else lastAction = JusticeWardenAction.Restrain;

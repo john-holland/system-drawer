@@ -24,6 +24,8 @@ public class SGOctTree
         /// <summary>Bounds stored at Insert (same coordinate space as tree). Used for Search so overlap checks match Insert space.</summary>
         public List<Bounds> objectBounds = new List<Bounds>();
         public List<object> objectBehaviorTreeProperties = new List<object>();
+        public Dictionary<GameObject, string> instanceIds = new Dictionary<GameObject, string>();
+        public List<string> activeInstanceList = new List<string>();
         public OctTreeNode[] children;
         public bool isLeaf = true;
         /// <summary>Stable causality leaf ID (path-based, e.g. "R.2.1.7"). Only meaningful when isLeaf. Used for export/import compatibility.</summary>
@@ -71,7 +73,7 @@ public class SGOctTree
             node.objectBehaviorTreeProperties.Add(behaviorTreeProperties);
             
             // Subdivide only if over bucket size, under max depth, and child size respects minCellSize
-            if (node.objects.Count > maxObjectsPerNode && depth < maxDepth && ShouldSubdivide(node))
+            if (node.objects.Count > MaskedMaxObjects() && depth < maxDepth && ShouldSubdivide(node))
             {
                 Subdivide(node, depth);
             }
@@ -97,7 +99,7 @@ public class SGOctTree
     
     private void Subdivide(OctTreeNode node, int depth)
     {
-        if (node.isLeaf && node.objects.Count > maxObjectsPerNode && depth < maxDepth && ShouldSubdivide(node))
+        if (node.isLeaf && node.objects.Count > MaskedMaxObjects() && depth < maxDepth && ShouldSubdivide(node))
         {
             node.isLeaf = false;
             node.children = new OctTreeNode[8];
@@ -191,7 +193,36 @@ public class SGOctTree
     {
         List<GameObject> results = new List<GameObject>();
         SearchRecursive(root, searchBounds, results, null);
-        return results;
+        return FilterByInstanceMask(results);
+    }
+
+    public List<GameObject> FilterByInstanceMask(List<GameObject> results)
+    {
+        GameInstanceStore store = GameInstanceStore.Instance;
+        if (store == null || results == null)
+            return results ?? new List<GameObject>();
+        return store.FilterSearch(results, go =>
+        {
+            string id;
+            return root != null && TryFindInstance(root, go, out id) ? id : null;
+        });
+    }
+
+    static bool TryFindInstance(OctTreeNode node, GameObject go, out string instanceId)
+    {
+        instanceId = null;
+        if (node == null || go == null)
+            return false;
+        if (node.instanceIds != null && node.instanceIds.TryGetValue(go, out instanceId))
+            return true;
+        if (node.children == null)
+            return false;
+        for (int i = 0; i < node.children.Length; i++)
+        {
+            if (TryFindInstance(node.children[i], go, out instanceId))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Search and optionally collect stable causality leaf IDs for each result. leafIds can be null to skip.</summary>
@@ -201,6 +232,29 @@ public class SGOctTree
         leafIds?.Clear();
         if (results == null) return;
         SearchRecursive(root, searchBounds, results, leafIds);
+        List<GameObject> kept = FilterByInstanceMask(results);
+        if (leafIds != null)
+        {
+            var keptIds = new List<string>();
+            for (int i = 0; i < results.Count; i++)
+            {
+                if (kept.Contains(results[i]))
+                    keptIds.Add(i < leafIds.Count ? leafIds[i] : null);
+            }
+            leafIds.Clear();
+            leafIds.AddRange(keptIds);
+        }
+        if (!ReferenceEquals(kept, results))
+        {
+            results.Clear();
+            results.AddRange(kept);
+        }
+    }
+
+    int MaskedMaxObjects()
+    {
+        GameInstanceStore store = GameInstanceStore.Instance;
+        return store != null ? Mathf.Max(1, store.AllotmentForMask(maxObjectsPerNode)) : maxObjectsPerNode;
     }
 
     private void SearchRecursive(OctTreeNode node, Bounds searchBounds, List<GameObject> results, List<string> leafIds)

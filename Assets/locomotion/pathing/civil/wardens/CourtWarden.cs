@@ -60,6 +60,8 @@ public sealed class CourtWarden : MonoBehaviour
             Role("bailiff", 4),
             Role("prosecution", 8),
             Role("defense", 9),
+            Role("paralegal", 16),
+            Role("stenographer", 14),
             Role("jury", 20),
             Role("audience", 40),
             Role("security", 12)

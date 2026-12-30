@@ -123,6 +123,124 @@ def test_nested_type_metadata_and_spa(app_client):
     spa = app_client.get("/webcam-animations")
     assert spa.status_code == 200
     assert b"Webcam / video IK takes" in spa.data
+    view = app_client.get("/webcam-animations/view.html")
+    assert view.status_code == 200
+    assert b"wa-view-video" in view.data
+    assert b"wa-view-delete" in view.data
+
+
+def test_uploaded_video_is_served(app_client):
+    r = app_client.post(
+        "/api/webcam-animations",
+        data={
+            "type_metadata": json.dumps(
+                {
+                    "kind": KIND_VALUE,
+                    "model_spec": "stub@local",
+                    "subsection": "clip_video",
+                }
+            ),
+            "file": (io.BytesIO(b"webm-bytes"), "webcam-take.webm"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert r.status_code == 201
+    rec_id = r.get_json()["id"]
+    video = app_client.get("/api/webcam-animations/" + rec_id + "/video")
+    assert video.status_code == 200
+    assert video.data == b"webm-bytes"
+    missing = app_client.get("/api/webcam-animations/wrec_missing/video")
+    assert missing.status_code == 404
+
+
+def test_delete_requires_creator_or_admin(app_client):
+    created = app_client.post(
+        "/api/webcam-animations",
+        json={"kind": KIND_VALUE, "model_spec": "stub", "subsection": "del-me"},
+        headers={"X-User-ID": "alice"},
+    )
+    assert created.status_code == 201
+    rec_id = created.get_json()["id"]
+    assert created.get_json()["createdBy"] == "alice"
+
+    denied = app_client.delete(
+        "/api/webcam-animations/" + rec_id,
+        headers={"X-User-ID": "bob"},
+    )
+    assert denied.status_code == 403
+
+    still = app_client.get("/api/webcam-animations/" + rec_id)
+    assert still.status_code == 200
+
+    deleted = app_client.delete(
+        "/api/webcam-animations/" + rec_id,
+        headers={"X-User-ID": "alice"},
+    )
+    assert deleted.status_code == 200
+    assert deleted.get_json()["deleted"] is True
+    gone = app_client.get("/api/webcam-animations/" + rec_id)
+    assert gone.status_code == 404
+
+
+def test_admin_can_delete_and_usc_document_is_removed(tmp_path):
+    db = tmp_path / "webcam-usc.db"
+
+    def get_conn():
+        conn = sqlite3.connect(db)
+        conn.row_factory = sqlite3.Row
+        ensure_webcam_anim_schema(conn)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS library_documents (
+              id TEXT PRIMARY KEY,
+              document_type TEXT,
+              blob_ref TEXT,
+              type_metadata TEXT,
+              tenant_id TEXT
+            )
+            """
+        )
+        conn.commit()
+        return conn
+
+    app = Flask(__name__)
+    app.config["TESTING"] = True
+    register_webcam_anim_routes(app, get_conn)
+    client = app.test_client()
+
+    created = client.post(
+        "/api/webcam-animations",
+        json={"kind": KIND_VALUE, "model_spec": "stub", "subsection": "usc-del"},
+        headers={"X-User-ID": "alice"},
+    )
+    rec_id = created.get_json()["id"]
+    blob = tmp_path / "usc-blob.bin"
+    blob.write_bytes(b"usc")
+    conn = get_conn()
+    conn.execute(
+        "UPDATE webcam_anim_recordings SET library_doc_id = ? WHERE id = ?",
+        ("lib-usc-1", rec_id),
+    )
+    conn.execute(
+        "INSERT INTO library_documents (id, document_type, blob_ref, tenant_id) VALUES (?, 'video', ?, 'default')",
+        ("lib-usc-1", str(blob)),
+    )
+    conn.commit()
+    conn.close()
+
+    got = client.get("/api/webcam-animations/" + rec_id).get_json()
+    assert got["uscUrl"] == "/library?highlight=lib-usc-1"
+
+    deleted = client.delete(
+        "/api/webcam-animations/" + rec_id,
+        headers={"X-User-ID": "carol", "X-Admin": "1"},
+    )
+    assert deleted.status_code == 200
+    assert deleted.get_json()["uscDeleted"] is True
+    assert not blob.exists()
+    conn = get_conn()
+    assert conn.execute("SELECT id FROM library_documents WHERE id = ?", ("lib-usc-1",)).fetchone() is None
+    conn.close()
 
 
 def test_form_type_metadata_like_usc_upload(app_client):

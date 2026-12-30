@@ -30,6 +30,10 @@ public sealed class LegalBuildingBootstrap : MonoBehaviour
         var company = GetComponent<CompanyRegistration>();
         if (string.IsNullOrEmpty(company.companyId))
             company.companyId = "courthouse";
+        if (string.IsNullOrEmpty(company.parentCompanyId))
+            company.parentCompanyId = "government";
+        if (company.fundingSources.Count == 0)
+            company.fundingSources.Add(new CompanyFundingSource { sourceId = "gov_local", label = "Municipal", share01 = 1f });
         building.company = company;
 
         if (GetComponent<PersonaShiftManager>() == null)
@@ -80,8 +84,20 @@ public sealed class LegalBuildingBootstrap : MonoBehaviour
             gameObject.AddComponent<GenevaConventionWarden>();
         if (GetComponent<CourtSystemBioRhythm>() == null)
             gameObject.AddComponent<CourtSystemBioRhythm>();
+        if (GetComponent<JudgeBioRhythm>() == null)
+            gameObject.AddComponent<JudgeBioRhythm>();
+        if (GetComponent<BailiffBioRhythm>() == null)
+            gameObject.AddComponent<BailiffBioRhythm>();
+        if (GetComponent<StenographerBioRhythm>() == null)
+            gameObject.AddComponent<StenographerBioRhythm>();
         if (GetComponent<LegalSystemTravelAgent>() == null)
             gameObject.AddComponent<LegalSystemTravelAgent>();
+        if (GetComponent<TrialTravelAgent>() == null)
+            gameObject.AddComponent<TrialTravelAgent>();
+        if (GetComponent<ConversationTravelAgent>() == null)
+            gameObject.AddComponent<ConversationTravelAgent>();
+        if (GetComponent<CourtAudioCard>() == null)
+            gameObject.AddComponent<CourtAudioCard>();
         if (GetComponent<CourtroomPixelRuntime>() == null)
             gameObject.AddComponent<CourtroomPixelRuntime>();
         if (GetComponent<NarrativeBindings>() == null)
@@ -93,6 +109,12 @@ public sealed class LegalBuildingBootstrap : MonoBehaviour
         building.courtWarden = court;
         building.bioRhythm = GetComponent<CourtSystemBioRhythm>();
         building.bioRhythm.courtWarden = court;
+        building.bioRhythm.judgeBio = GetComponent<JudgeBioRhythm>();
+        building.bioRhythm.bailiffBio = GetComponent<BailiffBioRhythm>();
+        building.bioRhythm.stenographerBio = GetComponent<StenographerBioRhythm>();
+        building.bioRhythm.audioCard = GetComponent<CourtAudioCard>();
+        var trial = GetComponent<TrialTravelAgent>();
+        trial.conversationAgent = GetComponent<ConversationTravelAgent>();
 
         var rights = GetComponent<RightsWarden>();
         rights.constitutionWarden = GetComponent<ConstitutionWarden>();

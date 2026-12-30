@@ -283,6 +283,9 @@ try:
     from continuuuum_api.vehicle_inventory_routes import register_vehicle_inventory_routes
 
 
+    from continuuuum_api.employee_routes import register_employee_routes
+
+
     from continuuuum_api.phone_wire_routes import register_phone_wire_routes
 
 
@@ -384,6 +387,9 @@ except ImportError:
 
 
     from vehicle_inventory_routes import register_vehicle_inventory_routes
+
+
+    from employee_routes import register_employee_routes
 
 
     from phone_wire_routes import register_phone_wire_routes
@@ -778,6 +784,12 @@ def get_conn():
 
 
         except ImportError:
+
+
+            pass
+
+
+        except sqlite3.OperationalError:
 
 
             pass
@@ -4286,6 +4298,9 @@ register_hospitality_security_routes(app, get_conn)
 register_vehicle_inventory_routes(app, get_conn)
 
 
+register_employee_routes(app, get_conn)
+
+
 register_phone_wire_routes(app, get_conn)
 
 
@@ -4309,7 +4324,7 @@ register_change_of_basis_routes(app, get_conn)
 
 register_mod_routes(app, get_conn, _get_current_user)
 register_payroll_routes(app, get_conn, _is_admin)
-register_webcam_anim_routes(app, get_conn)
+register_webcam_anim_routes(app, get_conn, _get_current_user, _is_admin)
 register_image_to_model_routes(app, get_conn)
 configure_gd_annotations(get_conn)
 register_gd_association_routes(app, get_conn, _is_admin)

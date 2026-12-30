@@ -34,23 +34,17 @@ namespace Locomotion.Narrative
 
             if (state.executionLedger != null && executor != null && ctx != null)
 
-            {
+                Planetary.TimeTravel.TemporalFold.InverseWhile(
 
-                for (int i = state.executionLedger.Count - 1; i >= 0; i--)
+                    state.executionLedger,
 
-                {
+                    targetTime,
 
-                    var entry = state.executionLedger[i];
+                    entry => entry.time,
 
-                    if (entry.time <= targetTime)
+                    entry => executor.TryUndoLedgerEntry(entry, ctx),
 
-                        break;
-
-                    executor.TryUndoLedgerEntry(entry, ctx);
-
-                }
-
-            }
+                    Comparer<float>.Default);
 
 
 

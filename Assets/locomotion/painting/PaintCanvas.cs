@@ -23,6 +23,8 @@ public sealed class PaintCanvas : MonoBehaviour
     [Range(0f, 1f)] public float surfaceTension = 0.85f;
     public InkMaterialProfile inkProfile;
     public SurfaceKind surfaceKind = SurfaceKind.Plane;
+    public PaintDepositMode depositMode = PaintDepositMode.SphDust;
+    public PaintTransferDecal transferDecal;
 
     PaintPlanarViscosityCache _visc;
     PaintCanvasHydroSolver _hydro;

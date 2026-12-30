@@ -31,7 +31,7 @@ public sealed class ConstitutionWarden : MonoBehaviour
 
     public float Evaluate()
     {
-        if (Suspended())
+        if (Suspended() || (WardenLimitKv.TryRead(limits, "constitution", out float constitutionLimit) && constitutionLimit <= 0.001f))
         {
             lastScore01 = 0f;
             return 0f;

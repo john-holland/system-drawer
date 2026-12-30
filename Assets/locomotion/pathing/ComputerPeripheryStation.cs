@@ -90,6 +90,9 @@ public sealed class ComputerPeripheryStation : MonoBehaviour
 
         bool gateOpen = mode == SurfaceOccupancyMode.Sit || (mode == SurfaceOccupancyMode.StandOn && allowToolUseWhileStandOn);
         toolUseGate.SetOpen(gateOpen);
+        var viewer = GetComponent<ScheduleViewer>() ?? gameObject.AddComponent<ScheduleViewer>();
+        viewer.webtop = this;
+        viewer.OpenViewer();
     }
 
     public void Vacate(GameObject actor)

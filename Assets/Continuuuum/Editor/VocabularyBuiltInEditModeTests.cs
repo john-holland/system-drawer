@@ -189,7 +189,8 @@ public class VocabularyBuiltInEditModeTests
         string[] terms =
         {
             "road-lane", "sidewalk", "phone-pole", "street-wire", "hanging-shoes",
-            "jersey-barrier", "emergency-bar", "street-light", "traffic-signal"
+            "jersey-barrier", "emergency-bar", "street-light", "traffic-signal",
+            "speed-bump", "speed-zone", "speed-limit", "stop-sign", "stop-light", "speed-trap", "road-exit"
         };
         foreach (var term in terms)
         {
@@ -336,6 +337,47 @@ public class VocabularyBuiltInEditModeTests
         Assert.AreEqual("circuit-breaker", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "circuit", "breaker" }));
         Assert.AreEqual("sump-pump", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "sump", "pump" }));
         Assert.AreEqual("water-heater", BuiltInSynonyms.CanonicalizeToken("water_heater"));
+    }
+
+    [Test]
+    public void VocabularyBuiltInRegistry_Includes_GameSessionAndLegalCoreLemmas()
+    {
+        foreach (var term in GameSessionLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in LegalLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("game-session", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "game", "session" }));
+        Assert.AreEqual("local-save", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "local", "save" }));
+    }
+
+    [Test]
+    public void VocabularyBuiltInRegistry_Includes_SchedulePaperPayrollFirePersistenceLemmas()
+    {
+        foreach (var term in ScheduleLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PaperFormLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PayrollLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in FireLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in PersistenceLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        foreach (var term in AudioRenderLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("time-off", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "time", "off" }));
+        Assert.AreEqual("round-robin", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "round", "robin" }));
+        Assert.AreEqual("fire-marshall", BuiltInSynonyms.CanonicalizeToken("fire marshal"));
+        Assert.AreEqual("instance-save", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "instance", "save" }));
+        Assert.AreEqual("audio-muffler", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "audio", "muffler" }));
+        foreach (var term in PoliceLawLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("law-office", BuiltInSynonyms.TryCanonicalizeMultiWordPhrase(new[] { "law", "office" }));
+        Assert.AreEqual("cafe", BuiltInSynonyms.CanonicalizeToken("coffeehouse"));
+        foreach (var term in CharityHrLemmaPropertyKeys.LemmaPlaceholders)
+            Assert.IsTrue(VocabularyBuiltInLookup.TryGetByLemma(term, out _), term);
+        Assert.AreEqual("nonprofit", BuiltInSynonyms.CanonicalizeToken("non profit"));
+        Assert.AreEqual("hr", BuiltInSynonyms.CanonicalizeToken("human resources"));
     }
 
     [Test]

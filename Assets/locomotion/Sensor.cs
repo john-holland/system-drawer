@@ -163,7 +163,7 @@ public class Sensor : MonoBehaviour
                 continue;
 
             GameObject targetGo = c.gameObject;
-            if (targetGo == gameObject)
+            if (targetGo == gameObject || CoverageCardVision.IsHidden(targetGo))
                 continue;
 
             Vector3 targetPoint = c.bounds.center;

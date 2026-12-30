@@ -21,6 +21,8 @@ public class TravelLegDriveNode : MoveToWaypointNode
 
     PathingMode _savedPathingMode;
     bool _pathingModeSaved;
+    float _baseSpeedHint;
+    bool _baseSpeedCaptured;
 
     void Awake()
     {
@@ -53,11 +55,14 @@ public class TravelLegDriveNode : MoveToWaypointNode
         if (steeringEnforcer == null)
             steeringEnforcer = GetComponentInParent<GambitSteeringEnforcer>();
 
+        _baseSpeedHint = speedHint;
+        _baseSpeedCaptured = true;
         base.OnEnter(tree);
     }
 
     public override BehaviorTreeStatus Execute(BehaviorTree tree)
     {
+        ApplyTrafficDriveHints();
         TryRouteInstrumentProxy(tree, Time.deltaTime);
         return base.Execute(tree);
     }
@@ -66,6 +71,28 @@ public class TravelLegDriveNode : MoveToWaypointNode
     {
         TryRouteInstrumentProxy(tree, Time.deltaTime);
         base.OnUpdate(tree);
+    }
+
+    void ApplyTrafficDriveHints()
+    {
+        var ta = GetComponentInParent<TravelAgent>();
+        if (ta == null) return;
+        if (!_baseSpeedCaptured)
+        {
+            _baseSpeedHint = speedHint;
+            _baseSpeedCaptured = true;
+        }
+        speedHint = _baseSpeedHint;
+        if (Time.unscaledTime < ta.holdUntilUnscaledTime)
+            speedHint = 0f;
+        else
+            speedHint *= Mathf.Clamp01(ta.travelSpeedScale);
+        if (ta.zoneSpeedLimitMs > 0.1f)
+            speedHint = Mathf.Min(speedHint, ta.zoneSpeedLimitMs);
+        if (ta.trafficLightColor == "yellow" && ta.yellowSafeStop01 >= 0.55f)
+            speedHint = Mathf.Min(speedHint, 0.2f);
+        if (ta.trafficLightColor == "red")
+            speedHint = 0f;
     }
 
     /// <summary>Route steer/throttle/brake stubs through the instrument proxy when bound.</summary>

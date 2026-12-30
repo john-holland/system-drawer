@@ -213,18 +213,12 @@ public sealed class GroundCompositionSet : ScriptableObject
 
     public bool RestoreSnapshot(float narrativeSeconds)
     {
-        GroundCompositionSnapshot best = null;
-        if (snapshots != null)
-        {
-            for (int i = 0; i < snapshots.Count; i++)
-            {
-                GroundCompositionSnapshot snap = snapshots[i];
-                if (snap == null || snap.narrativeSeconds > narrativeSeconds + 1e-4f)
-                    continue;
-                if (best == null || snap.narrativeSeconds >= best.narrativeSeconds)
-                    best = snap;
-            }
-        }
+        GroundCompositionSnapshot best = Planetary.TimeTravel.ChronicleIndex.NearestAtOrBefore(
+            snapshots,
+            narrativeSeconds + 1e-4f,
+            snap => snap.narrativeSeconds,
+            Comparer<float>.Default,
+            null);
         blades = best != null ? CloneBlades(best.blades) : new List<GrassBladeRecord>();
         return best != null;
     }

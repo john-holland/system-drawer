@@ -185,6 +185,9 @@ public class TravelAgent : MonoBehaviour
     public float holdUntilUnscaledTime;
     [Range(0f, 1f)] public float intersectionYield01;
     public bool preferWalkAcross;
+    public string trafficLightColor;
+    [Range(0f, 1f)] public float yellowSafeStop01;
+    public float zoneSpeedLimitMs;
     public RoadLaneOccupancy laneOccupancy;
 
     [Header("Multibody travel")]
@@ -1388,6 +1391,7 @@ public sealed class TrafficWarden : MonoBehaviour
 
     float _rebuildT;
     public float MaxEdgeDemand { get; private set; }
+    [Range(0f, 1f)] public float yellowSafeStopScore01;
 
     void Awake()
     {

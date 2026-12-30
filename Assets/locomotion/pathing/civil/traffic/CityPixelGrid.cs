@@ -83,7 +83,11 @@ public enum CityPixelBrushKind
     WireEnd = 27,
     JerseyBarrier = 28,
     GuardRail = 29,
-    Select = 30
+    Select = 30,
+    SpeedBump = 31,
+    SpeedZone = 32,
+    SpeedLimitSign = 33,
+    RoadExit = 34
 }
 
 [Serializable]
@@ -197,6 +201,10 @@ public sealed class CityPixelBrushStamp
     [Range(0f, 1f)] public float cacheLikelihood01 = 0.35f;
     public float cacheToleranceM = 1.5f;
     public TravelAuthoringRow travelHintRow;
+    public float speedLimitMs = 11f;
+    public float observeMarginM = 18f;
+    public bool oneWay;
+    public Vector3 zoneSize = new Vector3(12f, 4f, 24f);
 }
 
 [Serializable]
@@ -424,6 +432,10 @@ public sealed class CityPixelGrid : ScriptableObject
             case CityPixelBrushKind.JerseyBarrier: return new Color(0.75f, 0.72f, 0.65f);
             case CityPixelBrushKind.GuardRail: return new Color(0.55f, 0.58f, 0.5f);
             case CityPixelBrushKind.Select: return new Color(1f, 1f, 1f);
+            case CityPixelBrushKind.SpeedBump: return new Color(0.95f, 0.75f, 0.15f);
+            case CityPixelBrushKind.SpeedZone: return new Color(0.35f, 0.7f, 0.95f);
+            case CityPixelBrushKind.SpeedLimitSign: return new Color(0.9f, 0.9f, 0.85f);
+            case CityPixelBrushKind.RoadExit: return new Color(0.55f, 0.85f, 0.55f);
             default: return Color.gray;
         }
     }

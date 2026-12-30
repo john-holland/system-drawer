@@ -60,11 +60,23 @@ namespace Continuuuum.Telecom
             device?.webViewDisplay?.SendToJs(JsonUtility.ToJson(resp));
         }
 
+        /// <summary>Optional schedule bridge. Locomotion registers this so Continuuuum stays free of a runtime cycle.</summary>
+        public static System.Func<string, string> ScheduleHandler;
+
+        /// <summary>Optional HR employee bridge. Locomotion registers this so Continuuuum stays free of a runtime cycle.</summary>
+        public static System.Func<string, string> HrEmployeeHandler;
+
+        /// <summary>Optional charity/service roster bridge.</summary>
+        public static System.Func<string, string> ServiceRosterHandler;
+
         /// <summary>Fired when webtop publishes window frame centroids JSON payload.</summary>
         public static event Action<string> WindowCentroidsReceived;
 
         /// <summary>Fired when webtop publishes UnityRenderPortal bounds2 anchors (CSS px + optional normalized UV).</summary>
         public static event Action<string> PortalBounds2Received;
+
+        /// <summary>Fired when webtop publishes points-at JSON or tagged word points.</summary>
+        public static event Action<string> PointsAtReceived;
 
         public async Task<TelecomBridgeResponse> HandleAsync(string json)
         {
@@ -90,9 +102,39 @@ namespace Continuuuum.Telecom
                 case "portalBounds2":
                     PortalBounds2Received?.Invoke(msg.payload ?? "{}");
                     return Ok(msg.requestId, "{}");
+                case "points-at":
+                    PointsAtReceived?.Invoke(msg.payload ?? "{}");
+                    return Ok(msg.requestId, "{}");
+                case "schedule":
+                    return HandleSchedule(msg);
+                case "hr-employee":
+                    return HandleHrEmployee(msg);
+                case "service-roster":
+                    return HandleServiceRoster(msg);
                 default:
                     return Error(msg.requestId, "unknown action");
             }
+        }
+
+        TelecomBridgeResponse HandleSchedule(TelecomBridgeMessage msg)
+        {
+            if (ScheduleHandler == null)
+                return Error(msg.requestId, "no schedule handler");
+            return Ok(msg.requestId, ScheduleHandler(msg.payload ?? "{}") ?? "{}");
+        }
+
+        TelecomBridgeResponse HandleHrEmployee(TelecomBridgeMessage msg)
+        {
+            if (HrEmployeeHandler == null)
+                return Error(msg.requestId, "no hr employee handler");
+            return Ok(msg.requestId, HrEmployeeHandler(msg.payload ?? "{}") ?? "{}");
+        }
+
+        TelecomBridgeResponse HandleServiceRoster(TelecomBridgeMessage msg)
+        {
+            if (ServiceRosterHandler == null)
+                return Error(msg.requestId, "no service roster handler");
+            return Ok(msg.requestId, ServiceRosterHandler(msg.payload ?? "{}") ?? "{}");
         }
 
         async Task<TelecomBridgeResponse> HandleApiAsync(TelecomBridgeMessage msg)

@@ -17,7 +17,8 @@
     "SdfMax",
     "SdfMax.Editor",
     "Locomotion.Open.Runtime",
-    "Roads.Runtime"
+    "Roads.Runtime",
+    "Environment.Destructible.Runtime"
   ],
   "includePlatforms": [
     "Editor"

@@ -17,13 +17,23 @@
   --cn-active-bg: rgba(0, 102, 204, 0.08);
 }
 
+.continuuuum-header-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--cn-bg);
+  border-bottom: 1px solid var(--cn-border);
+}
+
+.continuuuum-header-scroll.is-expanded {
+  overflow: visible;
+}
+
 .continuuuum-header {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
   padding: 10px 20px;
-  border-bottom: 1px solid var(--cn-border);
   background: var(--cn-bg);
   color: var(--cn-text);
   font-family: system-ui, sans-serif;
@@ -45,10 +55,7 @@
 }
 
 .continuuuum-header-apps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: center;
+  display: contents;
 }
 
 .continuuuum-header-apps a {

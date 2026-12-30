@@ -150,6 +150,11 @@ public sealed class ConversationCard : ScriptableObject
     public string cardId = "conversation";
     [TextArea] public string line;
     public string dialogTreeSetId;
+    public List<string> speakers = new List<string>();
+    public string desiredOutcome;
+    [Range(0f, 1f)] public float audibility01 = 0.8f;
+    [Range(0f, 1f)] public float comprehension01 = 0.75f;
+    [Range(0f, 1f)] public float timeliness01 = 0.7f;
 }
 
 [CreateAssetMenu(fileName = "LawConversationCard", menuName = "Locomotion/Civil/Law Conversation Card")]

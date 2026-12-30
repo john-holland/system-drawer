@@ -14,6 +14,12 @@ public sealed class PoliceStationBioRhythm : MonoBehaviour
     [Range(0f, 1f)] public float alert01;
     public bool stationSirenOn;
     public string hoursCron = "* * * * *";
+    [CronExpr] public string shiftCron = "* 7-19 * * *";
+    [CronExpr] public string mealCron = "0 12 * * *";
+    public float mealDurationSeconds = 1800f;
+    public List<string> homePersonaKeys = new List<string>();
+    public List<PoliceOfficerCard> officers = new List<PoliceOfficerCard>();
+    public RestaurantVenueRuntime kitchenVenue;
 
     void Awake()
     {
@@ -24,6 +30,8 @@ public sealed class PoliceStationBioRhythm : MonoBehaviour
                 ?? gameObject.AddComponent<CivilVenueBioRhythmService>();
         if (company != null && company.fundingSources.Count == 0)
             company.fundingSources.Add(new CompanyFundingSource { sourceId = "gov_local", label = "Municipal", share01 = 1f });
+        if (kitchenVenue == null)
+            kitchenVenue = GetComponentInChildren<RestaurantVenueRuntime>();
     }
 
     public void Tick(DateTime utcNow, float dt)
@@ -34,6 +42,43 @@ public sealed class PoliceStationBioRhythm : MonoBehaviour
             venueBio.activity01 = open ? Mathf.Clamp01(0.4f + deskActivity01 * 0.3f + holdingLoad01 * 0.2f) : 0.15f;
             venueBio.stress01 = alert01;
         }
+        ScheduleMeals(utcNow);
+    }
+
+    public void ScheduleMeals(DateTime utcNow)
+    {
+        bool mealOpen = CronDue.IsActiveSchedule(mealCron, utcNow);
+        bool shiftOpen = CronDue.IsActiveSchedule(shiftCron, utcNow);
+        for (int i = 0; i < officers.Count; i++)
+        {
+            PoliceOfficerCard duty = officers[i];
+            if (duty == null)
+                continue;
+            duty.onShift = shiftOpen || duty.onShift;
+            if (duty.arrangement == PoliceOfficerArrangement.Responding || duty.arrangement == PoliceOfficerArrangement.OnPatrol)
+                continue;
+            if (mealOpen && duty.onShift && duty.arrangement != PoliceOfficerArrangement.Drunk)
+            {
+                duty.arrangement = PoliceOfficerArrangement.Eating;
+                duty.mealWindowId = mealCron;
+                duty.mealStartSeconds = (float)utcNow.TimeOfDay.TotalSeconds;
+                duty.mealEndSeconds = duty.mealStartSeconds + mealDurationSeconds;
+            }
+            else if (!mealOpen && duty.arrangement == PoliceOfficerArrangement.Eating)
+                duty.arrangement = PoliceOfficerArrangement.Idle;
+        }
+    }
+
+    public PoliceOfficerCard FindOfficer(string personaKey)
+    {
+        if (string.IsNullOrEmpty(personaKey))
+            return null;
+        for (int i = 0; i < officers.Count; i++)
+        {
+            if (officers[i] != null && string.Equals(officers[i].personaKey, personaKey, StringComparison.OrdinalIgnoreCase))
+                return officers[i];
+        }
+        return null;
     }
 
     public void SetStationSiren(bool on) => stationSirenOn = on;

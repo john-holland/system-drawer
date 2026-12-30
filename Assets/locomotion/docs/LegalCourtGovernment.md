@@ -4,7 +4,9 @@ Shared wardens with relationship live under `Assets/locomotion/pathing/civil/war
 
 ## Court / LegalBuilding
 
-`CivilSystemKind.CourtHouse` (ids `courthouse`, `court`, `legal`) bootstraps `LegalBuildingBootstrap`: rooms (chambers, courtroom, offices, meeting, cafeteria, bathrooms, optional gov/company suites), `CourtWarden`, `CorruptionWarden`, `LegalSystemTravelAgent` (file → hearing → trial → ruling).
+`CivilSystemKind.CourtHouse` (ids `courthouse`, `court`, `legal`) bootstraps `LegalBuildingBootstrap`: rooms (chambers, courtroom, offices, meeting, cafeteria, bathrooms, optional gov/company suites), `CourtWarden`, `CorruptionWarden`, `LegalSystemTravelAgent` (file → hearing → trial → ruling), `TrialTravelAgent`, judge/bailiff/stenographer biorhythms, and `CourtAudioCard` auto muffler design.
+
+`CivilSystemKind.LawOffice` (ids `law_office`, `lawyer`) bootstraps `LawOfficeBootstrap` with `LawyersOfficeBuildingRagdoll`, `LawyerOfficeCompany`, `LawyerBioRhythm` eat/work search, and `OshaWorkplaceWarden`. Nested tenant vs standalone uses the city catalog.
 
 **CourtKind:** American (adversarial, jury), English (inquisitorial), Kangaroo (bypasses Rights/Constitution). `CourtSystemBioRhythm` drives session hours, docket stress, audience fill.
 
@@ -38,4 +40,18 @@ Cards: King/Queen (ceremonial vs real), Knight, Squire, Knave, Jester (dance/dia
 
 `FeatureBudgetIds.LegalCourt` (`legal_court`) rank **35**. Prefixes: `CourtWarden`, `CorruptionWarden`, `ConstitutionWarden`, `RightsWarden`, `LawWarden`, `GovernmentWarden`, `TheocraticWarden`, `JusticeWarden`, `GenevaConventionWarden`, `LawTravelAgent`, `ConversationBusTravelAgent`, `LegalBuilding`.
 
-Lemma keys: court, constitution, scripture, chamber, rights, law, junta, announce, returned, rights-returned, announce-rights-returned (`LegalLemmaPropertyKeys`).
+Lemma keys: court, constitution, scripture, chamber, rights, law, junta, announce, returned, rights-returned, announce-rights-returned (`LegalLemmaPropertyKeys`). Police, investigate, case, chalk, law-office, paralegal, bailiff, judge, cafe, and coworking live on `PoliceLawLemmaPropertyKeys`.
+
+## Police, marshall justice, chalk
+
+`PoliceOfficerCard` + `PoliceCodaWarden` mirror fire duty: on shift and `!ignoreCoda`, keep sober and clear Eat/Toilet/TV/Drunk. Civic police predicates skip a public-drinking bust for a stuck-up officer and still pull over an illegal left turn. `InvestigateTravelAgent` prebakes investigate steps; `CaseTravelAgent` reuses those steps and adds exclusive case steps. `Chalk` subtracts SDF Max use from the stick. `DrawOutlineNode.sphDust` chooses SPH dust or decal-merged texture.
+
+`FireMarshallJusticeCard` modes: Subdue, StopFire, Yell, Requisition, Confiscate, Convince. Inspection prebake yells then confiscates a blocked egress.
+
+## Charity, HR, democratized services, cohort staffing
+
+`CivilSystemKind.Charity` (ids `charity`, `nonprofit`, `aarp`, `foundation`) bootstraps `CharityBootstrap` with donation payroll accounts, `CharityBioRhythm` (Egg charity 10–4 prompt, student cohort, SG4D actor filter), and `CharityTravelAgent` telecom attempt limits.
+
+`CivilSystemKind.HumanResourcesOffice` (ids `hr`, `hr_office`, `human_resources`) maps before the generic `_office` PrivateIndustry rule. `HiringTravelAgent` writes `EmployeeAsset`, `StatisticalRetinueDao` models `hr.employee` / `company.roles`, and Continuuuum `/api/civil/employees/{id}`.
+
+`RetinueCohortSelector` scores nearby retinues with `LocationPromptSearch`. `CompanyRegistration.FillStaffFromCohort` hires from `staffingPrompt`. Democratized services dispatch catalog chores and post hour/chore/salary pay through `PayrollBook`.

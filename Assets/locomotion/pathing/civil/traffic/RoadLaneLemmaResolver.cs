@@ -41,6 +41,46 @@ public sealed class RoadLaneLemmaResolver : MonoBehaviour
                         System.Globalization.CultureInfo.InvariantCulture, out float p))
                     sign.stopPotential01 = p;
                 return sign != null;
+            case RoadLaneLemmaPropertyKeys.SpeedLimit:
+                if (!float.TryParse(value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out float limit))
+                    return false;
+                var zone = GetComponent<SpeedZone>();
+                if (zone != null) zone.speedLimitMs = limit;
+                var bump = GetComponent<SpeedBump>();
+                if (bump != null) bump.speedLimitMs = limit;
+                var trap = GetComponent<SpeedTrapVolume>();
+                if (trap != null) trap.speedLimitMs = limit;
+                return zone != null || bump != null || trap != null;
+            case RoadLaneLemmaPropertyKeys.ObserveMargin:
+                if (!float.TryParse(value, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out float margin))
+                    return false;
+                var zoneMargin = GetComponent<SpeedZone>();
+                if (zoneMargin != null) zoneMargin.observeMarginM = margin;
+                var bumpMargin = GetComponent<SpeedBump>();
+                if (bumpMargin != null) bumpMargin.observeMarginM = margin;
+                return zoneMargin != null || bumpMargin != null;
+            case RoadLaneLemmaPropertyKeys.OneWay:
+                var stop = GetComponent<StopSignZone>();
+                if (stop == null) return false;
+                stop.oneWay = value != "false" && value != "0";
+                return true;
+            case RoadLaneLemmaPropertyKeys.TicketsIfYellowInIntersection:
+                var lights = GetComponent<StopLightZones>();
+                if (lights == null) return false;
+                lights.ticketsIfYellowInIntersection = value != "false" && value != "0";
+                return true;
+            case RoadLaneLemmaPropertyKeys.Wear:
+                var worn = GetComponent<SpeedBump>();
+                if (worn == null) return false;
+                if (worn.textureLayers == null)
+                    worn.textureLayers = new System.Collections.Generic.List<SpeedBumpTextureLayer>();
+                var feature = SpeedBumpTextureFeature.Chalk;
+                if (value == "roadside") feature = SpeedBumpTextureFeature.Roadside;
+                else if (value == "scar") feature = SpeedBumpTextureFeature.Scar;
+                worn.textureLayers.Add(new SpeedBumpTextureLayer { feature = feature });
+                return true;
             default:
                 return false;
         }

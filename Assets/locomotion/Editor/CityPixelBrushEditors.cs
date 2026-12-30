@@ -49,6 +49,25 @@ public static class CityPixelBrushEditors
                     "Stop Sign Prefab", stamp.signPrefab, typeof(GameObject), false);
                 stamp.yawDegrees = EditorGUILayout.FloatField("Approach Heading", stamp.yawDegrees);
                 stamp.stopPotential01 = EditorGUILayout.Slider("Stop Potential", stamp.stopPotential01, 0f, 2f);
+                stamp.oneWay = EditorGUILayout.Toggle("One way", stamp.oneWay);
+                stamp.observeMarginM = EditorGUILayout.FloatField("Observe margin", stamp.observeMarginM);
+                break;
+
+            case CityPixelBrushKind.SpeedBump:
+            case CityPixelBrushKind.SpeedZone:
+            case CityPixelBrushKind.SpeedLimitSign:
+                stamp.speedLimitMs = EditorGUILayout.FloatField("Speed limit m/s", stamp.speedLimitMs);
+                stamp.observeMarginM = EditorGUILayout.FloatField("Observe margin", stamp.observeMarginM);
+                stamp.zoneSize = EditorGUILayout.Vector3Field("Zone size", stamp.zoneSize);
+                stamp.signPrefab = (GameObject)EditorGUILayout.ObjectField(
+                    "Prefab", stamp.signPrefab, typeof(GameObject), false);
+                if (GUILayout.Button("Open Speed Bump Editor"))
+                    SpeedBumpEditorWindow.Open();
+                break;
+
+            case CityPixelBrushKind.RoadExit:
+                stamp.zoneId = EditorGUILayout.TextField("Exit id", stamp.zoneId ?? "");
+                stamp.zoneSize = EditorGUILayout.Vector3Field("Exit size", stamp.zoneSize);
                 break;
 
             case CityPixelBrushKind.Intersection:

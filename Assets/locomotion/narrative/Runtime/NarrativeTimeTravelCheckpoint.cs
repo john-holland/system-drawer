@@ -15,5 +15,7 @@ namespace Locomotion.Narrative
         public List<NarrativeExecutionLedgerEntry> executionLedger = new List<NarrativeExecutionLedgerEntry>();
         public long rewindSeq;
         public string authorityClientId;
+        public string instanceSaveJson;
+        public string scheduleJson;
     }
 }

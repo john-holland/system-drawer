@@ -21,6 +21,8 @@ namespace Locomotion.Narrative
         public PlanetaryWeatherTimeTravelSystem weatherTimeTravel;
 
         public event Action<float, RewindAuthorityHint> RewindRequested;
+        public static Action<NarrativeTimeTravelCheckpoint> CaptureInstanceState;
+        public static Action<NarrativeTimeTravelCheckpoint> RestoreInstanceState;
 
         NarrativeExecutionContext _ctx;
 
@@ -55,6 +57,7 @@ namespace Locomotion.Narrative
                 var frame = weatherTimeTravel.CaptureCurrentPublic();
                 checkpoint.weatherFrameJson = WeatherTimeTravelFrameSerializer.ToJson(frame);
             }
+            CaptureInstanceState?.Invoke(checkpoint);
             if (executor != null)
             {
                 var state = executor.GetRuntimeState();
@@ -116,6 +119,7 @@ namespace Locomotion.Narrative
                 }
 
                 scheduler?.ApplyEventsUpToNow();
+                RestoreInstanceState?.Invoke(checkpoint);
             }
             finally
             {
